@@ -7,14 +7,15 @@ import java.net.URL
 import java.util.Calendar
 
 /**
- * In-app update check against the GitHub releases of ezn24/DroidCar.
+ * In-app update check against the GitHub releases of Tes1121/DroidCar (this fork; upstream ezn24 builds would
+ * overwrite the fork's changes, so they are never offered).
  *
  * The request carries nothing about the user or the phone: a fixed User-Agent and the public releases URL. Notes
  * come from the release bodies (generated from commit messages, English); every release newer than the installed
  * one is listed, newest first.
  */
 object UpdateCheck {
-    private const val RELEASES_URL = "https://api.github.com/repos/ezn24/DroidCar/releases?per_page=20"
+    private const val RELEASES_URL = "https://api.github.com/repos/Tes1121/DroidCar/releases?per_page=20"
     private const val PREFS = "update_check"
     private const val KEY_AUTO = "auto_check"
     private const val KEY_IGNORED = "ignored_version"
