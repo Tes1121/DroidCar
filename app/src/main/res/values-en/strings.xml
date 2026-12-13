@@ -708,7 +708,7 @@
     <string name="page_app_layout_desc">App size per car, tablet layout</string>
     <string name="app_size">App size</string>
     <string name="app_size_title_car">App size (%1$s)</string>
-    <string name="app_size_note">Size of ordinary apps on this car (automatic by default). Lower percentages make UI elements smaller; higher percentages enlarge them. If the app also runs on the phone, Android may still use the phone's display density.</string>
+    <string name="app_size_note">Size of ordinary apps on this car (automatic by default). Lower percentages make UI elements smaller; higher percentages enlarge them. If the same app is still open on the phone, Android may keep using the phone's display density. Some apps may need to be reopened to apply the change.</string>
     <string name="map_size_title">Map size</string>
     <string name="map_size_title_car">Map size (%1$s)</string>
     <string name="map_size_no_car">After a car has connected, each map app\'s size can be set for that car.</string>

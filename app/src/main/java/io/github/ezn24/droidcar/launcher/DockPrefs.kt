@@ -17,8 +17,7 @@ object DockPrefs {
     private const val KEY_WIDTH = "dockWidthPercent"
 
     /** Default scrim strength (%). */
-    // Softer translucent glass closer to HyperCar's light dashboard while preserving contrast.
-    const val DEFAULT_SCRIM = 12
+    const val DEFAULT_SCRIM = 20
 
     /**
      * Bar width scale (50-100, step 5; default 100). Thickness pixels and the dock display density are **multiplied together** -
@@ -53,8 +52,7 @@ object DockPrefs {
     }
 
     /** Default blur strength (%). */
-    // A lighter blur lets the map/wallpaper remain legible through the glass dock.
-    const val DEFAULT_BLUR = 55
+    const val DEFAULT_BLUR = 40
 
     private val listeners = java.util.concurrent.CopyOnWriteArraySet<() -> Unit>()
 

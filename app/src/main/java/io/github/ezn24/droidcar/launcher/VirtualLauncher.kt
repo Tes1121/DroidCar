@@ -3883,7 +3883,7 @@ object VirtualLauncher {
                 io.github.ezn24.droidcar.cars.KnownCars
                     .appScale(it)
             }
-        val want = scale?.let { (auto * it).toInt().coerceIn(120, 640) }?.takeIf { it != auto }
+        val want = AppDensityScale.desiredDensity(auto, scale)
 
         fun current() =
             Regex("""Override density: (\d+)""")
