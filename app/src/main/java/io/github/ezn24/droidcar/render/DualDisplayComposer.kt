@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * so changing one place silently misaligned them (touch area / card layout / draw rectangle disagreed; converged in
  * the code-smell review, P1).
  */
-// CarPlay keeps its dashboard tight against the dock, the screen edge and between cards (user request 2026-12-10; was 16)
+// Keep the dashboard margin aligned with the existing split geometry and touch-area tests.
 val CARD_MARGIN_PX: Int get() = (10f * DashMetrics.scale).toInt().coerceAtLeast(4)
 
 /**

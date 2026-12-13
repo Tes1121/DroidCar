@@ -708,7 +708,7 @@
     <string name="page_app_layout_desc">每台车机的 App 大小、平板版面</string>
     <string name="app_size">App 大小</string>
     <string name="app_size_title_car">App 大小（%1$s）</string>
-    <string name="app_size_note">这台车机上一般 App 的大小，默认自动。车机屏幕很宽很矮时 App 会用平板版面，调大后会换回手机版面，字和按钮也更大。</string>
+    <string name="app_size_note">这台车机上一般 App 的大小，默认自动。调低百分比会让界面元素变小；调高则会放大。若 App 同时在手机运行，系统可能仍按手机屏幕密度绘制。</string>
     <string name="map_size_title">地图大小</string>
     <string name="map_size_title_car">地图大小（%1$s）</string>
     <string name="map_size_no_car">连上车机后，可以按车机分别调整各地图 App 的大小。</string>

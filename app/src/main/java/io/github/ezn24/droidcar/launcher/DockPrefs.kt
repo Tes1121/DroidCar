@@ -93,7 +93,8 @@ object DockPrefs {
     ) = putAndNotify(context) { putBoolean(KEY_SHOW_WIFI, show) }
 
     /** Floating dock: a rounded panel inside the strip like CarPlay's iOS 26 dock (off = the full strip). */
-    fun floating(context: Context): Boolean = prefs(context).getBoolean(KEY_FLOATING, false)
+    // New installs default to the HyperCar-like floating glass dock; saved user choice always wins.
+    fun floating(context: Context): Boolean = prefs(context).getBoolean(KEY_FLOATING, true)
 
     fun setFloating(
         context: Context,

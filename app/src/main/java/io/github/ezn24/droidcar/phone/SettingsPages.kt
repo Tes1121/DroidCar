@@ -1041,7 +1041,7 @@ internal const val PICTURE_ROUTE = 101
 internal const val DASHBOARD_ROUTE = 102
 internal const val APP_LAYOUT_ROUTE = 104
 
-private val LANGUAGE_TAGS = listOf("", "zh-Hant", "zh-Hans", "en")
+private val LANGUAGE_TAGS = listOf("", "zh-Hant", "zh-Hans", "en", "th")
 
 /** The Display page of the car's own menu still lists everything; the phone splits it over the pages below. */
 @Composable
@@ -1289,7 +1289,7 @@ internal fun ConnectionSettings(model: PhoneUiModel) {
 internal fun PhoneOwnSettings(model: PhoneUiModel) {
     val context = LocalContext.current
     var dialog by remember { mutableStateOf(false) }
-    val languageNames = listOf(stringResource(R.string.follow_system), "繁體中文", "简体中文", "English")
+    val languageNames = listOf(stringResource(R.string.follow_system), "繁體中文", "简体中文", "English", "ไทย")
     val language =
         LANGUAGE_TAGS
             .indexOf(

@@ -1899,6 +1899,7 @@ object VirtualLauncher {
             // Staying shrunk inside the letterbox (see aspectRatio below) is the proper form for a head unit.
             applyIgnoreOrientationRequest(appDisplayId, appHiDisplayId, mapDisplayId, mediaDisplayId)
             applyAppDensity(appDisplayId)
+            if (appHiDisplayId >= 0) applyAppDensity(appHiDisplayId)
             // Widen the letterbox window of portrait apps (default narrow strip -> phone width); restored on disconnect (detach)
             Shell.exec("cmd window set-letterbox-style --aspectRatio $LETTERBOX_ASPECT_RATIO")
             log(
@@ -3860,9 +3861,9 @@ object VirtualLauncher {
      * redraw with their new layout.
      */
     fun onAppSizeChanged() {
-        val display = appDisplayId
-        if (display < 0) return
-        Bg.run("app-density") { applyAppDensity(display) }
+        val displays = listOf(appDisplayId, appHiDisplayId).filter { it >= 0 }.distinct()
+        if (displays.isEmpty()) return
+        Bg.run("app-density") { displays.forEach(::applyAppDensity) }
     }
 
     /**
@@ -3871,14 +3872,18 @@ object VirtualLauncher {
      * a `wm density` override stays with the display's unique id. Pixels and touch are unchanged.
      */
     private fun applyAppDensity(display: Int) {
-        val auto = appAutoDensity
+        val auto = when (display) {
+            appHiDisplayId -> hiDensityDpi
+            appDisplayId -> appAutoDensity
+            else -> 0
+        }
         if (display < 0 || auto <= 0) return
         val scale =
             appContextRef?.let {
                 io.github.ezn24.droidcar.cars.KnownCars
                     .appScale(it)
             }
-        val want = scale?.let { (auto * it).toInt().coerceIn(120, 640) }?.takeIf { it != auto }
+        val want = AppDensityScale.desiredDensity(auto, scale)
 
         fun current() =
             Regex("""Override density: (\d+)""")

@@ -1,0 +1,756 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+   <string name="app_name" formatted="false">DroidCar</string>
+   <string name="car_settings" formatted="false">การตั้งค่ารถยนต์</string>
+   <string name="ui_001" formatted="false">บ้าน</string>
+   <string name="dock_volume">ปริมาณ</string>
+   <string name="dock_media">สื่อ</string>
+   <string name="dock_volume_media">สื่อ</string>
+   <string name="dock_volume_guidance">นำทาง</string>
+   <string name="dock_volume_guidance_off">ขณะนี้เสียงนำทางถูกรวมกับเสียงสื่อ ระดับเสียงสื่อจึงใช้ควบคุมเสียงนำทางด้วย</string>
+   <string name="ui_005" formatted="false">ตัดการเชื่อมต่อแล้ว</string>
+   <string name="ui_006" formatted="false">ปล่อยจอแสดงผลที่เหลือ</string>
+   <string name="ui_007" formatted="false">จับคู่โทรศัพท์กับรถผ่าน Bluetooth แล้วแตะปุ่มด้านล่างเพื่อเชื่อมต่อ</string>
+   <string name="ui_010" formatted="false">เชื่อมต่อ</string>
+   <string name="ui_011" formatted="false">เครื่องเสียงรถยนต์ · เปิด</string>
+   <string name="ui_012" formatted="false">รายการตรวจสอบการเชื่อมต่อ</string>
+   <string name="ui_014" formatted="false">พร้อม</string>
+   <string name="ui_016" formatted="false">การจับคู่ Bluetooth</string>
+   <string name="ui_020" formatted="false">รถ Wi-Fi</string>
+   <string name="ui_022" formatted="false">เข้าร่วม</string>
+   <string name="ui_029" formatted="false">ล็อคปลอม (ตื่นตัว + สลัว)</string>
+   <string name="ui_030" formatted="false">เปิด: โทรศัพท์จะยังปลดล็อกอยู่และแสดงหน้าจอมืด แตะสองครั้งเพื่อปลุก ปิด: โทรศัพท์จะล็อกตามปกติ แต่หน้าจอรถยังทำงานต่อ</string>
+   <string name="ui_037" formatted="false">ทำตามโหมดมืด/สว่างของโทรศัพท์</string>
+   <string name="ui_044" formatted="false">สถานะของระบบ</string>
+   <string name="ui_045" formatted="false">แถบดำรอบภาพ จอแสดงผลเสมือน และการตั้งค่าหน้าต่างสำหรับแก้ปัญหา</string>
+   <string name="ui_048" formatted="false">รีเฟรช</string>
+   <string name="ui_050" formatted="false">รีเซ็ตค่าเริ่มต้น</string>
+   <string name="ui_052" formatted="false">บันทึกเซสชัน</string>
+   <string name="ui_053" formatted="false">บันทึกล่าสุดที่จะรวมไว้กับข้อเสนอแนะ</string>
+   <string name="ui_054" formatted="false">บันทึกสด</string>
+   <string name="ui_055" formatted="false">ล้างบันทึก</string>
+   <string name="ui_056" formatted="false">คัดลอกบันทึก</string>
+   <string name="ui_057" formatted="false">ส่งออกไฟล์บันทึก</string>
+   <string name="ui_058" formatted="false">เลื่อนไปที่ด้านล่าง</string>
+   <string name="ui_059" formatted="false">ข้อสงวนสิทธิ์</string>
+   <string name="ui_060" formatted="false">ความเข้ากันได้·ความเสี่ยงในการขับขี่·การอนุญาต</string>
+   <string name="ui_061" formatted="false">การดีบักระยะไกล</string>
+   <string name="ui_062" formatted="false">ที่อยู่เซิร์ฟเวอร์ · รหัสการจับคู่ · การอัปโหลดบันทึก</string>
+   <string name="ui_063" formatted="false">การเชื่อมต่อจะยังคงทำงานอยู่เมื่อคุณออกจากหน้าจอนี้</string>
+   <string name="ui_064" formatted="false">กลับ</string>
+   <string name="ui_065" formatted="false">บ้าน</string>
+   <string name="ui_066" formatted="false">แอพบนหน้าจอหลัก</string>
+   <string name="ui_067" formatted="false">คุณภาพการแสดงผลของแอป</string>
+   <string name="ui_068" formatted="false">การวางแนวแอป</string>
+   <string name="ui_069" formatted="false">การตั้งค่าท่าเรือ</string>
+   <string name="ui_070" formatted="false">แผนที่เริ่มต้น</string>
+   <string name="ui_071" formatted="false">แสดง</string>
+   <string name="ui_073" formatted="false">ปฏิเสธ</string>
+   <string name="ui_074" formatted="false">เลือกรถของคุณ</string>
+   <string name="ui_075" formatted="false">เลือกอุปกรณ์ที่จับคู่แล้ว หรือแตะอุปกรณ์อื่นเพื่อจับคู่ผ่าน Bluetooth</string>
+   <string name="ui_076" formatted="false">จับคู่แล้ว</string>
+   <string name="ui_077" formatted="false">ไม่มีอุปกรณ์ที่จับคู่ สแกนด้านล่างแล้วแตะอุปกรณ์ที่จะจับคู่</string>
+   <string name="ui_078" formatted="false">อุปกรณ์ใกล้เคียง</string>
+   <string name="ui_079" formatted="false">สแกนอีกครั้ง</string>
+   <string name="ui_080" formatted="false">กำลังสแกนหาอุปกรณ์ Bluetooth ที่อยู่ใกล้เคียง...</string>
+   <string name="ui_081" formatted="false">ยกเลิก</string>
+   <string name="ui_082" formatted="false">กำลังโหลดแอป...</string>
+   <string name="ui_084" formatted="false">ปิดหน้าจอโทรศัพท์เมื่อมีการเชื่อมต่อ</string>
+   <string name="ui_085" formatted="false">บน</string>
+   <string name="ui_086" formatted="false">ปิด</string>
+   <string name="ui_087" formatted="false">ปิดแผงโทรศัพท์ในขณะที่หน้าจอรถยนต์ยังคงทำงานอยู่ เมื่อปิด โทรศัพท์จะหรี่ลงเท่านั้น</string>
+   <string name="ui_088" formatted="false">เชื่อมต่อกับรถยนต์อัตโนมัติ</string>
+   <string name="ui_089" formatted="false">เชื่อมต่อเมื่อรถเชื่อมต่อผ่าน Bluetooth (ต้องการ Shizuku)</string>
+   <string name="ui_090" formatted="false">บันทึก HID แบบ Raw</string>
+   <string name="ui_091" formatted="false">สำหรับการปรับเทียบปุ่ม: บันทึกรายงานดิบทุกรายการของ HID ให้ปิดไว้ตามปกติ</string>
+   <string name="ui_092" formatted="false">ความละเอียดวิดีโอ</string>
+   <string name="ui_093" formatted="false">ใช้การเชื่อมต่อถัดไป</string>
+   <string name="ui_094" formatted="false">อัตราเฟรมสูงสุด</string>
+   <string name="ui_095" formatted="false">สตรีมจะใช้ค่าสูงสุดที่เฮดยูนิตรองรับ โดยจำกัดไว้ไม่เกินค่าที่ตั้งที่นี่ การเปลี่ยนแปลงมีผลทันที</string>
+   <string name="ui_096" formatted="false">จำกัดอัตราการส่งข้อมูลสัมผัส</string>
+   <string name="ui_097" formatted="false">เพิ่มค่านี้หากการสัมผัสตอบสนองช้า แต่ภาพวิดีโอยังลื่นไหล การเปลี่ยนแปลงมีผลทันที</string>
+   <string name="ui_098" formatted="false">ปรับความมืดของพื้นหลังด้านหลัง Dock การเปลี่ยนแปลงมีผลทันที เอฟเฟกต์เบลอจะทำให้ภาพพื้นหลังดูเหมือนกระจกฝ้า</string>
+   <string name="ui_099" formatted="false">ความทึบแสงสลัว</string>
+   <string name="ui_100" formatted="false">พื้นหลังเบลอ</string>
+   <string name="ui_101" formatted="false">ขนาด Dock</string>
+   <string name="ui_102" formatted="false">ปรับขนาด Dock ได้ตั้งแต่ 50% ถึง 100% ระหว่างเซสชัน การเปลี่ยนแปลงจะสร้างหน้าจอรถขึ้นใหม่ทันที (แอปบนรถที่เปิดอยู่จะปิด ยกเว้นแอปแผนที่)</string>
+   <string name="ui_103" formatted="false">เลือกแผนที่แดชบอร์ด คุณสามารถเลือกแอปที่ติดตั้งอื่น ๆ ได้ด้วย</string>
+   <string name="ui_104" formatted="false">แสดงแอพแนวตั้งในแนวนอนบนรถ กู้คืนหลังจากตัดการเชื่อมต่อ การสลับจะรีสตาร์ทแอปและอาจสูญเสียสถานะที่ไม่ได้บันทึกไว้</string>
+   <string name="ui_105" formatted="false">เรนเดอร์ที่ 1.5× เพื่อลดแถบดำรอบภาพในแอปแนวตั้ง เลือก “ปิด” สำหรับแอปแนวนอน หรือ “อัตโนมัติ” เพื่อใช้กับแอปแนวตั้งเท่านั้น</string>
+   <string name="ui_106" formatted="false">อัตโนมัติ</string>
+   <string name="ui_107" formatted="false">เปิดใช้งาน</string>
+   <string name="ui_108" formatted="false">ปิดการใช้งาน</string>
+   <string name="ui_110" formatted="false">เลือก</string>
+   <string name="ui_112" formatted="false">ไม่ได้เล่น</string>
+   <string name="ui_113" formatted="false">ไม่มีข้อมูลสื่อ</string>
+   <string name="ui_114" formatted="false">ข้อมูลการเล่นไม่พร้อมใช้งาน</string>
+   <string name="ui_115" formatted="false">อนุญาตให้เข้าถึงการแจ้งเตือนในการตั้งค่าระบบ</string>
+   <string name="ui_116" formatted="false">กำลังเล่น</string>
+   <string name="ui_117" formatted="false">ฟีเจอร์นี้ต้องใช้ Android 14 ขึ้นไป</string>
+   <string name="ui_118" formatted="false">(ตัวเลือกความเข้ากันได้ของการวางแนวเหล่านี้ต้องใช้ Android 14) \n</string>
+   <string name="ui_119" formatted="false">ล้างการแทนที่การวางแนว</string>
+   <string name="ui_120" formatted="false">แอปเหล่านี้ไม่อยู่ในรายการอีกต่อไป แต่ยังคงมีการแทนที่การวางแนว:\n</string>
+   <string name="ui_121" formatted="false">\n\nการล้างรายการจะรีสตาร์ทแอปที่ทำงานอยู่ซึ่งได้รับผลกระทบ และละทิ้งสถานะหน้าจอที่ยังไม่ได้บันทึก</string>
+   <string name="ui_122" formatted="false">แอพที่ถอนการติดตั้งจะไม่ได้รับผลกระทบ ดำเนินการต่อ?</string>
+   <string name="ui_123" formatted="false">ชัดเจน</string>
+   <string name="ui_124" formatted="false">ระบบนี้อนุญาตเฉพาะการเปลี่ยนแปลงความเข้ากันได้สำหรับแอปที่แก้ไขข้อบกพร่องได้เท่านั้น</string>
+   <string name="ui_125" formatted="false">ฟีเจอร์นี้ต้องใช้ Android 14 ขึ้นไป</string>
+   <string name="ui_126" formatted="false">ไม่สามารถใช้: Shizuku ไม่พร้อมใช้งานหรือหมดเวลา ลองอีกครั้งในภายหลัง</string>
+   <string name="ui_127" formatted="false">เปิดใช้งานแนวนอนสำหรับเซสชันนี้</string>
+   <string name="ui_128" formatted="false">การแทนที่การวางแนวยังคงใช้งานอยู่ แตะเพื่อล้าง</string>
+   <string name="ui_129" formatted="false">\n\nการล้างรายการจะรีสตาร์ทแอปนี้และละทิ้งสถานะหน้าจอที่ยังไม่ได้บันทึก ดำเนินการต่อหรือไม่?</string>
+   <string name="ui_130" formatted="false">ไม่สามารถล้างได้: ข้อผิดพลาด Shizuku</string>
+   <string name="ui_131" formatted="false">หน้าจอโทรศัพท์จะปิดเมื่อมีการเชื่อมต่อ</string>
+   <string name="ui_132" formatted="false">โทรศัพท์จะหรี่ลงเมื่อมีการเชื่อมต่อเท่านั้น</string>
+   <string name="ui_133" formatted="false">เปิดใช้งานการเชื่อมต่ออัตโนมัติแล้ว</string>
+   <string name="ui_134" formatted="false">ปิดใช้การเชื่อมต่ออัตโนมัติแล้ว</string>
+   <string name="ui_135" formatted="false">เปิดใช้งานบันทึกดิบ HID แล้ว ปิดการใช้งานหลังจากการสอบเทียบ</string>
+   <string name="ui_136" formatted="false">บันทึก HID ดิบถูกปิดใช้งาน</string>
+   <string name="ui_137" formatted="false">ใช้การเชื่อมต่อถัดไป เซสชันปัจจุบัน:</string>
+   <string name="ui_139" formatted="false">เลือกแอปที่จะแสดงบนหน้าจอหลักของรถยนต์</string>
+   <string name="ui_140" formatted="false">ปรับคุณภาพการเรนเดอร์สำหรับแอปแนวตั้ง</string>
+   <string name="ui_141" formatted="false">แสดงแอพแนวตั้งในแนวนอนบนจอแสดงผลของรถยนต์</string>
+   <string name="ui_142" formatted="false">ขนาดและความมืดของ Dock</string>
+   <string name="ui_143" formatted="false">แอพแผนที่สำหรับแดชบอร์ด</string>
+   <string name="ui_144" formatted="false">ภาษา ความละเอียดของวิดีโอ และอัตราเฟรม</string>
+   <string name="open_media_app" formatted="false">เปิดแอปเพลง</string>
+   <string name="choose_media_app" formatted="false">เลือกแอพเพลง</string>
+   <string name="choose_other_map" formatted="false">เลือกแอปที่ติดตั้งอื่น...</string>
+   <string name="language" formatted="false">ภาษา</string>
+   <string name="follow_system" formatted="false">ค่าเริ่มต้นของระบบ</string>
+   <string name="dashboard_layout_note" formatted="false">แผงแผนที่และสื่อจะแบ่งอัตราส่วน 3:1 ไว้</string>
+   <string name="screen_001" formatted="false">จับมือ Bluetooth → เข้าร่วมรถ Wi-Fi → เริ่ม CarPlay</string>
+   <string name="screen_002" formatted="false">อัปเดตวอลเปเปอร์แล้ว</string>
+   <string name="screen_003" formatted="false">ไม่สามารถบันทึกได้</string>
+   <string name="screen_010" formatted="false">ยกเลิกการเชื่อมต่อใช่ไหม</string>
+   <string name="screen_011" formatted="false">หยุดความพยายามในการเชื่อมต่อนี้และยกเลิกการเชื่อมต่อ Bluetooth และ Wi-Fi แตะเชื่อมต่อเพื่อลองอีกครั้ง</string>
+   <string name="screen_012" formatted="false">เชื่อมต่อต่อไป</string>
+   <string name="screen_013" formatted="false">ยกเลิกการเชื่อมต่อ</string>
+   <string name="screen_014" formatted="false">ปิด Bluetooth อยู่</string>
+   <string name="screen_015" formatted="false">เปิด Bluetooth และจับคู่โทรศัพท์ของคุณกับรถยนต์เพื่อเชื่อมต่อแบบไร้สาย</string>
+   <string name="screen_016" formatted="false">เปิด Bluetooth</string>
+   <string name="screen_017" formatted="false">จำเป็นต้องมีบริการระบุตำแหน่ง</string>
+   <string name="screen_018" formatted="false">ใน Android 12 ต้องเปิดใช้บริการระบุตำแหน่งเพื่อเข้าร่วมรถ Wi-Fi ระบบจะใช้สิ่งนี้เพื่อระบุ</string>
+   <string name="screen_019" formatted="false">เครือข่ายที่ใช้งานได้จะถูกค้นพบโดยใช้บริการตำแหน่ง แต่จะไม่มีการบันทึกตำแหน่งของคุณ\n\nเปิดบริการตำแหน่งแล้วลองอีกครั้ง หรือเปิดการตั้งค่า Wi-Fi เพื่อเชื่อมต่อด้วยตนเอง</string>
+   <string name="screen_020" formatted="false">การตั้งค่า Wi-Fi เพื่อเชื่อมต่อด้วยตนเอง</string>
+   <string name="screen_021" formatted="false">เปิดใช้งาน</string>
+   <string name="screen_022" formatted="false">ยกเลิกการเชื่อมต่อ?</string>
+   <string name="screen_023" formatted="false">หยุดการสตรีมและบริการการเชื่อมต่อ จอแสดงผลรถยนต์จะตัดการเชื่อมต่อทันที\n\n</string>
+   <string name="screen_024" formatted="false">สิทธิ์ในการจับภาพหน้าจอจะหมดอายุเมื่อบริการหยุดลง อนุญาตอีกครั้งในครั้งต่อไปเพื่อใช้เครื่องเสียงรถยนต์</string>
+   <string name="screen_025" formatted="false">ตัดการเชื่อมต่อ</string>
+   <string name="screen_026" formatted="false">ตรวจสอบอีกครั้ง</string>
+   <string name="screen_027" formatted="false">เปิด Shizuku</string>
+   <string name="screen_028" formatted="false">กรุณาเปิด Shizuku ด้วยตนเอง</string>
+   <string name="screen_029" formatted="false">ขออนุญาต</string>
+   <string name="screen_030" formatted="false">แตะอนุญาตใน Shizuku การเชื่อมต่อจะดำเนินต่อไปโดยอัตโนมัติ</string>
+   <string name="screen_031" formatted="false">ต้องอนุญาตให้ Shizuku ทำงานก่อนจึงจะเชื่อมต่อได้</string>
+   <string name="screen_032" formatted="false">Shizuku พร้อมใช้งานแล้ว ใช้จอแสดงผลเสมือนและการป้อนข้อมูลแบบสัมผัสได้</string>
+   <string name="screen_033" formatted="false">เปิดใช้งานและหรี่แสงอยู่เสมอ</string>
+   <string name="screen_034" formatted="false">หากได้รับแจ้งว่าไม่มีการเชื่อมต่ออินเทอร์เน็ต ให้เลือกเชื่อมต่ออยู่</string>
+   <string name="screen_035" formatted="false">รหัสผ่านฮอตสปอตจะถูกดึงข้อมูลผ่าน Bluetooth</string>
+   <string name="screen_036" formatted="false">การหรี่แสงจะใช้งานได้หลังการเชื่อมต่อ</string>
+   <string name="screen_039" formatted="false">ไม่มีบันทึก</string>
+   <string name="screen_040" formatted="false">บันทึก DroidCar</string>
+   <string name="screen_041" formatted="false">เปิดใช้งานและหรี่แสงอยู่เสมอ</string>
+   <string name="screen_042" formatted="false">กำลังตรวจสอบ</string>
+   <string name="screen_043" formatted="false">กำลังตรวจสอบจอแสดงผลที่เหลือ...</string>
+   <string name="screen_044" formatted="false">เชื่อมต่อไม่ได้ แตะ Shizuku ด้านล่างเพื่อดูวิธีแก้ไข</string>
+   <string name="screen_045" formatted="false">กำลังเชื่อมต่อ</string>
+   <string name="screen_046" formatted="false">เชื่อมต่อแล้ว</string>
+   <string name="screen_047" formatted="false">ตัดการเชื่อมต่อ</string>
+   <string name="screen_048" formatted="false">เชื่อมต่อแล้ว · %s · %02d:%02d · สตรีมมิ่งวิดีโอ</string>
+   <string name="screen_049" formatted="false">เครื่องเสียงรถยนต์ · ปิด</string>
+   <string name="screen_050" formatted="false">ไม่ได้จับคู่</string>
+   <string name="screen_051" formatted="false">แตะเลือกอุปกรณ์เพื่อค้นหาและจับคู่กับรถของคุณ</string>
+   <string name="screen_052" formatted="false">เลือกอีกครั้ง</string>
+   <string name="screen_055" formatted="false">ไม่พร้อม</string>
+   <string name="screen_056" formatted="false">การเข้าถึงเชลล์พร้อมแล้ว มีจอแสดงผลเสมือนจริงและการป้อนข้อมูลแบบสัมผัส</string>
+   <string name="screen_057" formatted="false">บริการไม่ทำงาน แตะเพื่อดูคำแนะนำในการเริ่มต้น</string>
+   <string name="screen_058" formatted="false">ต้องได้รับอนุญาต แตะเพื่ออนุญาต</string>
+   <string name="screen_059" formatted="false">ไม่ได้ติดตั้ง Shizuku แตะเพื่อดูคำแนะนำ</string>
+   <string name="screen_060" formatted="false">ต้องได้รับอนุญาตจากอุปกรณ์ใกล้เคียง อนุญาตในการตั้งค่าระบบ จากนั้นเปิดกล่องโต้ตอบนี้อีกครั้ง</string>
+   <string name="screen_061" formatted="false">ต้องได้รับอนุญาตจากอุปกรณ์ใกล้เคียงจึงจะสแกนได้</string>
+   <string name="screen_062" formatted="false">เปิด Bluetooth ก่อน</string>
+   <string name="screen_063" formatted="false">อัตโนมัติ (อุปกรณ์ที่จับคู่)</string>
+   <string name="screen_064" formatted="false">ลองใช้อุปกรณ์ที่จับคู่ตามลำดับและยอมรับการเชื่อมต่อขาเข้า</string>
+   <string name="screen_065" formatted="false">ปัจจุบัน</string>
+   <string name="screen_066" formatted="false">เปิดใช้งานการเลือกอุปกรณ์อัตโนมัติ</string>
+   <string name="screen_067" formatted="false">ต้องได้รับอนุญาตจากอุปกรณ์ใกล้เคียงจึงจะสแกน...</string>
+   <string name="screen_068" formatted="false">ไม่สามารถสแกนได้ เปิด Bluetooth จากนั้นแตะสแกนอีกครั้ง</string>
+   <string name="screen_069" formatted="false">คู่</string>
+   <string name="screen_070" formatted="false">โปรดจับคู่ด้วยตนเองในการตั้งค่าระบบ Bluetooth</string>
+   <string name="screen_071" formatted="false">(จับคู่โดยไม่มีโปรไฟล์ Bluetooth อื่น ๆ เพื่อความเข้ากันได้กับ CarPlay)</string>
+   <string name="screen_072" formatted="false">การจับคู่ไม่สมบูรณ์ แตะจับคู่เพื่อลองอีกครั้งหรือจับคู่ในการตั้งค่าระบบ</string>
+   <string name="screen_073" formatted="false">— เชื่อมต่อและยอมรับการเชื่อมต่อจากอุปกรณ์นี้เท่านั้น</string>
+   <string name="screen_074" formatted="false">อุปกรณ์ที่ไม่รู้จัก</string>
+   <string name="screen_076" formatted="false">กำลังส่งออกบันทึกทั้งหมด...</string>
+   <string name="screen_077" formatted="false">กำลังส่งออกบันทึกเซสชันปัจจุบัน...</string>
+   <string name="screen_078" formatted="false">การส่งออกล้มเหลว ตรวจสอบพื้นที่เก็บข้อมูลที่มีอยู่แล้วลองอีกครั้ง</string>
+   <string name="screen_079" formatted="false">รวมบันทึกตั้งแต่การเปิดตัวนี้ กดส่งออกค้างไว้เพื่อรวมบันทึกก่อนหน้า</string>
+   <string name="screen_080" formatted="false">รวมบันทึกก่อนหน้านี้ สูงสุด 2 MB ล่าสุด</string>
+   <string name="screen_081" formatted="false">บันทึกที่ส่งออกแล้ว</string>
+   <string name="screen_082" formatted="false">ค้นหาไฟล์ในโฟลเดอร์ ดาวน์โหลด → DroidCar หรือแชร์ไฟล์เพื่อแก้ปัญหา</string>
+   <string name="screen_083" formatted="false">เปิดไฟล์</string>
+   <string name="screen_084" formatted="false">เปิดโฟลเดอร์</string>
+   <string name="screen_085" formatted="false">แชร์ไฟล์</string>
+   <string name="screen_086" formatted="false">เปิดโฟลเดอร์ ดาวน์โหลด → DroidCar ในแอปจัดการไฟล์</string>
+   <string name="screen_087" formatted="false">ไม่มีแอปใดที่สามารถเปิดไฟล์นี้ได้ ค้นหาโดยใช้ตัวจัดการไฟล์ของคุณ</string>
+   <string name="screen_088" formatted="false">แชร์ไฟล์บันทึก</string>
+   <string name="screen_089" formatted="false">ไม่มีแอปที่จะแชร์ไฟล์นี้</string>
+   <string name="screen_090" formatted="false">การรวบรวมบันทึกปิดอยู่ เปิดใช้งานบันทึกสดเพื่อดำเนินการต่อ</string>
+   <string name="screen_091" formatted="false">กำลังโหลด...</string>
+   <string name="screen_092" formatted="false">ต้องรัน Shizuku เพื่ออ่านสถานะระบบ</string>
+   <string name="screen_093" formatted="false">จอแสดงผลเสมือน CarPlay:</string>
+   <string name="screen_094" formatted="false">ไม่มี</string>
+   <string name="screen_095" formatted="false">พบจอแสดงผลเสมือนที่เหลือ</string>
+   <string name="screen_096" formatted="false">จอแสดงผลที่เหลือใช้ทรัพยากรและอาจส่งผลต่อการเชื่อมต่อครั้งถัดไป ปล่อยพวกเขาตอนนี้เหรอ?</string>
+   <string name="screen_097" formatted="false">ภายหลัง</string>
+   <string name="screen_098" formatted="false">ปล่อย</string>
+   <string name="screen_099" formatted="false">กำลังรีเซ็ต...</string>
+   <string name="screen_100" formatted="false">ต้องรัน Shizuku เพื่อรีเซ็ตสถานะระบบ</string>
+   <string name="screen_101" formatted="false">อัตราส่วนกว้างยาวของกล่องจดหมาย</string>
+   <string name="screen_102" formatted="false">การแสดงภาพซ้อนทับ</string>
+   <string name="screen_103" formatted="false">รีเซ็ตผลลัพธ์:\n</string>
+   <string name="screen_104" formatted="false">การปรับเปลี่ยน Letterbox จะถูกนำมาใช้อีกครั้งในการเชื่อมต่อครั้งถัดไป</string>
+   <string name="screen_105" formatted="false">แสดงผลเหนือแอพอื่น ๆ ที่จำเป็น</string>
+   <string name="screen_106" formatted="false">ปิดหน้าจอโทรศัพท์ที่ไม่ได้ใช้งานโดยไม่ต้องล็อค เพื่อให้อินพุตระบบสัมผัสของรถยนต์ยังคงทำงานต่อไป</string>
+   <string name="screen_107" formatted="false">เนื้อหาแอปอื่นๆ ไม่ได้ถูกอ่าน แตะที่หน้าจอโทรศัพท์เพื่อคืนค่า</string>
+   <string name="screen_108" formatted="false">อนุญาติ</string>
+   <string name="wifi_password_copied">คัดลอกรหัสผ่านฮอตสปอตแล้ว (อักขระ %1$d) วางลงในช่องรหัสผ่าน</string>
+   <string name="logs_copied">คัดลอกอักขระ %1$d ของบันทึกแล้ว</string>
+   <string name="advice_restart_car">รถ​หยุด​การ​เชื่อมต่ออยู่เรื่อยๆ ปิดและเปิดรถหรือหน้าจอ และปล่อยให้ DroidCar ทำงานอยู่</string>
+   <string name="advice_pair_again">รถไม่ได้เริ่มการเชื่อมต่อ CarPlay ลบการจับคู่ทั้งสองฝั่ง ให้ DroidCar รอแล้วจับคู่ใหม่ หากรถค้นหาโทรศัพท์ได้ ให้เริ่มจับคู่จากรถ และเลือก Apple CarPlay หากมีข้อความถาม</string>
+   <string name="advice_pair_again_aa">รถไม่ได้เริ่มการเชื่อมต่อ CarPlay รถบางรุ่นเลือก CarPlay หรือ Android Auto ตอนจับคู่ หากโทรศัพท์เริ่ม Android Auto รถอาจเลือก Android Auto แทน ปิด Android Auto ชั่วคราวในการตั้งค่าแอปของโทรศัพท์ (ไม่ต้องถอนการติดตั้ง) ลบการจับคู่ทั้งสองฝั่ง ให้ DroidCar รอแล้วจับคู่ใหม่ เมื่อเชื่อมต่อแล้วจึงเปิด Android Auto อีกครั้ง</string>
+   <string name="repair_title">จับคู่อีกครั้งเป็นโทรศัพท์ CarPlay</string>
+   <string name="repair_message">รถไม่ได้เริ่มการเชื่อมต่อ CarPlay รถบางรุ่นเลือก CarPlay หรือ Android Auto ตอนจับคู่ หากโทรศัพท์เริ่ม Android Auto รถอาจเลือก Android Auto แทน DroidCar ปิด Android Auto ชั่วคราวได้โดยไม่ถอนการติดตั้ง ลบการจับคู่โทรศัพท์กับรถแล้วจับคู่ใหม่ Android Auto จะเปิดใช้งานอีกครั้งเมื่อรถเชื่อมต่อหรือเมื่อจบการเชื่อมต่อ</string>
+   <string name="repair_go">ปิดการใช้งานและจับคู่อีกครั้ง</string>
+   <string name="repair_not_now">ไม่ใช่ตอนนี้</string>
+   <string name="repair_failed">ไม่สามารถปิดใช้งาน Android Auto ได้ ตรวจสอบว่า Shizuku กำลังทำงานอยู่ หรือปิดใช้งานในการตั้งค่าแอปของโทรศัพท์</string>
+   <string name="repair_next_title">ลบโทรศัพท์เครื่องนี้ในรถ</string>
+   <string name="repair_next_message">Android Auto ถูกปิดใช้งาน และการจับคู่โทรศัพท์กับรถยนต์ถูกลบ ลบโทรศัพท์เครื่องนี้ในรายการอุปกรณ์ Bluetooth ของรถยนต์ เปิดหน้าจออุปกรณ์เพิ่มเติมของรถยนต์ จากนั้นเลือกรถที่นี่เพื่อจับคู่อีกครั้ง DroidCar รอการเชื่อมต่อต่อไป</string>
+   <string name="repair_choose_car">เลือกรถ</string>
+   <string name="advice_pair_from_car">รถได้ลบโทรศัพท์เครื่องนี้ไปแล้ว ดังนั้น DroidCar จึงนำการจับคู่การโทรที่ตั้งไว้กลับคืนมา (จับคู่ในขณะที่รถไม่ได้รออุปกรณ์ใหม่ โดยจะถือว่าโทรศัพท์เป็นอุปกรณ์ธรรมดา) ในเมนูอุปกรณ์มือถือของรถยนต์ ให้เลือก อุปกรณ์ใหม่ เพื่อรอการจับคู่ เลือกโทรศัพท์นี้ในรายการของรถถ้ามี หรือไม่ก็เลือกรถในการตั้งค่า Bluetooth ของโทรศัพท์ เลือก Apple CarPlay หากรถถาม ปล่อยให้ DroidCar รออยู่</string>
+   <string name="advice_car_linked">เชื่อมต่อ Bluetooth ของรถยนต์แล้ว CarPlay อาจใช้เวลาประมาณหนึ่งนาทีในการเริ่มต้น: รอต่อไปและอย่ายกเลิก</string>
+   <string name="btcap_title">การจับภาพ Bluetooth</string>
+   <string name="btcap_subtitle">แสดงให้เห็นว่าเหตุใดรถจึงปฏิเสธการเชื่อมต่อ</string>
+   <string name="btcap_message_no_shizuku">เริ่ม Shizuku ก่อน หรือเลือกรายงานข้อบกพร่องของระบบที่คุณสร้างขึ้นเอง</string>
+   <string name="btcap_analyse">วิเคราะห์ตอนนี้</string>
+   <string name="btcap_file">เลือกรายงาน</string>
+   <string name="btcap_running">กำลังวิเคราะห์</string>
+   <string name="btcap_done">เสร็จแล้ว. ผลลัพธ์ยังอยู่ในบันทึกเซสชันด้วย</string>
+   <string name="btcap_no_report">ไม่สามารถสร้างหรืออ่านรายงานของระบบได้ สร้างหนึ่งในตัวเลือกของนักพัฒนา (รับรายงานข้อบกพร่อง) จากนั้นเลือกไฟล์ที่นี่</string>
+   <string name="btcap_no_capture">รายงานไม่มีบันทึก HCI ปิดและเปิด Bluetooth ลองเชื่อมต่อแล้ววิเคราะห์อีกครั้ง</string>
+   <string name="btcap_nothing">ไม่พบประวัติ Bluetooth ลองเชื่อมต่อก่อน</string>
+   <string name="carapp_reopening">%1$s มีปัญหาและกำลังเปิดอีกครั้ง หากยังเกิดเหตุการณ์เช่นนี้อยู่ ให้ค้นหาทางโทรศัพท์</string>
+   <string name="btcap_switch">เพิ่มลงในบันทึกโดยอัตโนมัติ</string>
+   <string name="btcap_empty">ยังไม่ได้วิเคราะห์อะไรเลย</string>
+   <string name="btcap_copied">คัดลอกการจับภาพ Bluetooth แล้ว</string>
+   <string name="btcap_exported">บันทึกไว้ใน %1$s</string>
+   <string name="btcap_message">เมื่อ CarPlay ไม่ได้เชื่อมต่อ และเมื่อใดก็ตามที่คุณคัดลอกหรือส่งออกบันทึกหลังจากพยายามแล้ว ขั้นตอน Bluetooth จะถูกเพิ่ม ชื่อ ตัวเลข และกุญแจหลุดออกไป เมื่อเปิดบันทึก HCI ของตัวเลือกนักพัฒนา ตอนนี้วิเคราะห์ยังอ่านข้อมูลนั้นด้วย ซึ่งใช้เวลาไม่กี่นาที</string>
+   <string name="report_title">รายงานปัญหา</string>
+   <string name="report_subtitle">เปิดปัญหา GitHub ด้วยโทรศัพท์ เวอร์ชัน และบันทึกที่กรอกไว้</string>
+   <string name="report_message">กรอกโทรศัพท์ เวอร์ชัน และโปรโตคอล และคัดลอกบันทึกไปยังคลิปบอร์ด คุณต้องลงชื่อเข้าใช้ GitHub ในเบราว์เซอร์</string>
+   <string name="report_hide_private">ซ่อนรายละเอียดส่วนตัว</string>
+   <string name="report_connection">ปัญหาการเชื่อมต่อ</string>
+   <string name="report_bug">ข้อผิดพลาดขณะเชื่อมต่อ</string>
+   <string name="report_feature">คำขอคุณลักษณะ</string>
+   <string name="report_connection_sub">ไม่เชื่อมต่อหรือตัดการเชื่อมต่อ</string>
+   <string name="report_bug_sub">ภาพ สัมผัส เสียง แผนที่ และปัญหาอื่นๆ</string>
+   <string name="report_feature_sub">สิ่งที่ DroidCar ควรทำ</string>
+   <string name="report_hide_private_sub">ที่อยู่ Bluetooth ชื่อ Bluetooth และชื่อ Wi-Fi (แนะนำ)</string>
+   <string name="report_log_note_paste">บันทึกอยู่บนคลิปบอร์ด กดค้างที่นี่ เลือกทั้งหมดแล้ววาง</string>
+   <string name="report_log_note_file">บันทึกยาวเกินไปและถูกส่งออกไปยัง %1$s: ลากไฟล์นั้นมาที่นี่หรือแนบไฟล์ด้านล่าง</string>
+   <string name="report_log_copied">คัดลอกบันทึกแล้ว วางลงในช่องบันทึกบน GitHub</string>
+   <string name="report_no_browser">ไม่มีเบราว์เซอร์ให้เปิดลิงค์</string>
+   <string name="logs_copied_too_long">คัดลอกอักขระ %1$d ของบันทึก ยาวเกินไปสำหรับความคิดเห็น GitHub: ใช้ "ส่งออกไฟล์บันทึก" แทน</string>
+   <string name="leftover_displays">ส่วนที่เหลือของ %1$d จะแสดงจากเซสชันก่อนหน้า</string>
+   <string name="target_device_only">เป้าหมาย: %1$s · เชื่อมต่อกับอุปกรณ์นี้เท่านั้น</string>
+   <string name="paired_devices_auto">อุปกรณ์ที่จับคู่ %1$d · ลองแต่ละรายการตามลำดับ</string>
+   <string name="paired_devices">อุปกรณ์ที่จับคู่ %1$d · เชื่อมต่อใหม่โดยอัตโนมัติ</string>
+   <string name="target_removed">%1$s ไม่ได้จับคู่อีกต่อไป เลือกอุปกรณ์อื่น</string>
+   <string name="scanned_devices">กำลังสแกน… พบอุปกรณ์ %1$d ที่ไม่ได้จับคู่</string>
+   <string name="pairing_device">จับคู่กับ %1$s. ยืนยันในกล่องโต้ตอบของระบบ</string>
+   <string name="target_selected">ตั้งเป้าหมายเป็น %1$s</string>
+   <string name="displays_released">เปิดตัวจอแสดงผลที่เหลือ %1$d/%2$d</string>
+   <string name="byte_count">ไบต์ %1$d</string>
+   <string name="stream_stats">ความละเอียด %1$d%% · %2$d/%3$d fps</string>
+   <string name="selected_apps">เลือก %1$d แล้ว</string>
+   <string name="app_shown">เพิ่ม %1$s ลงในหน้าแรกแล้ว</string>
+   <string name="app_hidden">%1$s ถูกลบออกจากหน้าแรก</string>
+   <string name="supersampling_saved">การสุ่มตัวอย่างเหนือ %1$s: %2$s (การเปิดตัวครั้งถัดไป)</string>
+   <string name="overrides_cleared">ล้างการแทนที่การวางแนว %1$d/%2$d แล้ว</string>
+   <string name="orientation_cleared">ล้างข้อมูลการวางแนวสำหรับ %1$s แล้ว แอปจะรีสตาร์ท</string>
+   <string name="dock_scale_saved">บันทึกขนาด Dock %1$d%% แล้ว</string>
+   <string name="resolution_saved">บันทึกความละเอียด %1$d%% สำหรับการเชื่อมต่อครั้งถัดไป</string>
+   <string name="resolution_active">%1$d%% ทำงานอยู่</string>
+   <string name="frame_rate_saved">อัตราเฟรมสูงสุดตั้งไว้ที่ %1$d fps</string>
+   <string name="shizuku_not_ready_hint">Shizuku ไม่พร้อม (%1$s)</string>
+   <string name="orientation_saved">แนวนอน %1$s: %2$s แอปจะรีสตาร์ท</string>
+   <string name="touch_off">ปิด</string>
+   <string name="shizuku_open">เปิด Shizuku</string>
+   <string name="shizuku_request">ขออนุญาต</string>
+   <string name="shizuku_install">ติดตั้ง Shizuku ก่อน</string>
+   <string name="shizuku_install_body">ติดตั้ง Shizuku และเริ่มต้นโดยใช้การแก้ไขข้อบกพร่องแบบไร้สาย จากนั้นกลับมาลองอีกครั้ง จอแสดงผลเสมือนจริงและการป้อนข้อมูลแบบสัมผัสต้องใช้บริการนี้</string>
+   <string name="shizuku_start">เริ่มบริการ Shizuku</string>
+   <string name="shizuku_start_body">เปิด Shizuku เริ่มบริการ จากนั้นกลับมาลองอีกครั้ง เริ่มบริการอีกครั้งหลังจากรีสตาร์ทโทรศัพท์ของคุณ</string>
+   <string name="shizuku_allow">อนุญาตให้ DroidCar ใช้ Shizuku</string>
+   <string name="shizuku_allow_body">ขออนุญาตและอนุญาตให้ DroidCar ใช้ Shizuku หรือเปิดใช้งาน DroidCar ในรายการสิทธิ์ของแอป Shizuku</string>
+   <string name="shizuku_ready">Shizuku พร้อมแล้ว</string>
+   <string name="phase_01">การเชื่อมต่อถูกยกเลิก</string>
+   <string name="phase_02">ยกเลิกการเชื่อมต่อ Wi-Fi ของรถ (%1$s)</string>
+   <string name="phase_03">Bluetooth พร้อมแล้ว รอรถของคุณ…</string>
+   <string name="phase_04">ได้รับรายละเอียด Wi-Fi ของรถแล้ว กำลังเชื่อมต่อ…</string>
+   <string name="phase_05">เชื่อมต่อกับ Wi-Fi ของรถไม่ได้ โปรดลองอีกครั้ง</string>
+   <string name="phase_06">กำลังเชื่อมต่อกับรถยนต์ Wi-Fi %1$s…</string>
+   <string name="phase_07">เปลี่ยนเป็นรถ Wi-Fi %1$s…</string>
+   <string name="phase_08">กำลังเชื่อมต่อกับ Wi-Fi ของรถ %1$s มือถือยังใช้เน็ตมือถือได้</string>
+   <string name="phase_09">เชื่อมต่อกับรถ Wi-Fi</string>
+   <string name="phase_10">เชื่อมต่อกับรถ Wi-Fi</string>
+   <string name="phase_11">ยกเลิกแล้ว เปิด Wi-Fi เพื่อเชื่อมต่อกับรถ</string>
+   <string name="phase_12">เปิด Wi-Fi เพื่อเชื่อมต่อกับรถของคุณ</string>
+   <string name="phase_13">กำลังรอ Wi-Fi (สูงสุด 120 วินาที) คุณสามารถยกเลิกได้</string>
+   <string name="phase_14">การเชื่อมต่อถูกยกเลิก</string>
+   <string name="phase_15">Wi-Fi ปิดอยู่ ไม่สามารถเชื่อมต่อกับรถของคุณได้</string>
+   <string name="phase_16">เชื่อมต่อกับ Wi-Fi ของรถไม่ได้ โปรดเชื่อมต่อด้วยตนเองในการตั้งค่า Wi-Fi</string>
+   <string name="phase_17">เชื่อมต่อกับ Wi-Fi ของรถไม่ได้ โปรดลองอีกครั้ง</string>
+   <string name="phase_18">เชื่อมต่อกับ %1$s ในการตั้งค่า Wi-Fi...</string>
+   <string name="phase_19">ไม่ได้เชื่อมต่อกับ %1$s หยุดการเข้าร่วมอัตโนมัติแล้ว</string>
+   <string name="phase_20">เข้าร่วม %1$s ในการตั้งค่า Wi-Fi เพื่อเชื่อมต่อกับรถของคุณ</string>
+   <string name="phase_21">เชื่อมต่อกับ Wi-Fi ของรถไม่ได้ โปรดลองอีกครั้ง</string>
+   <string name="phase_22">กำลังเชื่อมต่อกับ Wi-Fi ของรถ %1$s โดยอัตโนมัติ…</string>
+   <string name="phase_23">การเข้าร่วมอัตโนมัติล้มเหลว เข้าร่วม %1$s ในการตั้งค่า Wi-Fi</string>
+   <string name="phase_24">เข้าร่วม %1$s หากโทรศัพท์เปลี่ยนกลับ ให้เชื่อมต่อด้วยตนเองในการตั้งค่า Wi-Fi</string>
+   <string name="phase_25">เชื่อมต่อ Wi-Fi ของรถค้างไว้ไม่ได้ โปรดเชื่อมต่อกับ %1$s ด้วยตนเอง</string>
+   <string name="phase_26">เชื่อมต่อกับรถ Wi-Fi</string>
+   <string name="phase_27">เชื่อมต่อกับ Wi-Fi ของรถ %1$s ไม่ได้</string>
+   <string name="phase_28">กำลังค้นหารถของคุณบนเครือข่าย...</string>
+   <string name="phase_29">กำลังรอรายละเอียดการเชื่อมต่อจากรถของคุณ...</string>
+   <string name="phase_30">เชื่อมต่อ Bluetooth แล้ว หารถ Wi-Fi…</string>
+   <string name="phase_31">เข้าร่วม %1$s ในการตั้งค่า Wi-Fi เพื่อเชื่อมต่อกับรถของคุณ</string>
+   <string name="phase_32">กำลังจับคู่กับ AirPlay...</string>
+   <string name="phase_33">กำลังเริ่มเซสชันเดิม...</string>
+   <string name="phase_34">รถปฏิเสธการตั้งค่าเซสชัน</string>
+   <string name="phase_35">กำลังรอโทรศัพท์เพื่อเข้าร่วม %1$s...</string>
+   <string name="phase_36">เข้าร่วม %1$s ในการตั้งค่า Wi-Fi เพื่อเชื่อมต่อกับรถของคุณ</string>
+   <string name="phase_37">รถไม่ได้เปิดช่องวิดีโอ ยุติความพยายามนี้ (รอรถเชิญอีกครั้ง)</string>
+   <string name="hint_vpn_blocks_car">VPN กำลังบล็อกการเชื่อมต่อกับรถ ยกเว้น DroidCar ในแอป VPN ของคุณ (ต่อแอป / แยกช่องสัญญาณ) หรือปล่อยให้ข้ามเครือข่ายท้องถิ่น</string>
+   <string name="nav_accessibility_label">ข้อมูลการนำทาง DroidCar</string>
+   <string name="nav_accessibility_description">แสดงข้อความเตือนแบบเลี้ยวต่อเลี้ยวของ Waze และ Amap บนแผงหน้าปัดของรถยนต์ / HUD: เฉพาะในขณะที่เชื่อมต่อกับรถยนต์เท่านั้น โดยจะอ่านข้อความระยะทาง การเลี้ยว และการมาถึงบนหน้าจอการนำทางของทั้งสองแอปนั้น ไม่มีแอปอื่นถูกอ่าน และไม่มีอะไรถูกบันทึกหรืออัปโหลด</string>
+   <string name="ui_nav_cluster_title">ข้อมูลการนำทางคลัสเตอร์</string>
+   <string name="ui_nav_cluster_note">แสดงการเปิดแผงหน้าปัดที่รองรับ บริการการเข้าถึงที่อ่าน Amap และ Waze เปิดอยู่เฉพาะในขณะที่เชื่อมต่อเท่านั้น</string>
+   <string name="phase_paired">จับคู่แล้ว กำลังเริ่ม CarPlay…</string>
+   <string name="phase_legacy">กำลังเริ่มเซสชันเดิม...</string>
+   <string name="search_desktop_apps">ค้นหาชื่อแอปหรือแพ็คเกจ</string>
+   <string name="no_matching_apps">ไม่มีแอปที่ตรงกัน</string>
+   <string name="mute_phone_audio">ปิดเสียงสื่อโทรศัพท์เมื่อเชื่อมต่อ</string>
+   <string name="mute_phone_audio_note">ในโทรศัพท์บางรุ่น การดำเนินการนี้จะปิดเสียงรถยนต์ด้วย ใช้การเชื่อมต่อถัดไป</string>
+   <string name="swap_dashboard_panes">สลับตำแหน่งแผนที่และเพลง</string>
+   <string name="show_car_notifications">แสดงป้ายแจ้งเตือนรถ</string>
+   <string name="car_notifications_note">ต้องมีการเข้าถึงการแจ้งเตือน แตะแบนเนอร์เพื่อเปิดแอป เนื้อหาถูกซ่อนไว้ขณะล็อค</string>
+   <string name="show_assist_overlay">ระบบสั่งงานด้วยเสียงบนรถ (ทดลอง)</string>
+   <string name="assist_overlay_note">แสดงราศีเมถุนบนหน้าจอรถยนต์เมื่อคุณพูดว่า \"Ok Google\" แตะพื้นที่ว่างหรือ Dock เพื่อปิด ต้องใช้ Shizuku</string>
+   <string name="new_notification">การแจ้งเตือนใหม่</string>
+   <string name="recent_apps">แอปพื้นหลัง</string>
+   <string name="recent_back">กลับ</string>
+   <string name="recent_close_all">ปิดทั้งหมด</string>
+   <string name="recent_empty">ไม่มีแอปที่เปิดอยู่</string>
+   <string name="recent_read_failed">ไม่สามารถโหลดแอปได้ ลองอีกครั้ง</string>
+   <string name="recent_open_failed">ไม่สามารถเปิดแอปได้ รีเฟรชแล้วลองอีกครั้ง</string>
+   <string name="recent_close_failed">หน้าต่างบางบานไม่สามารถปิดได้ รีเฟรชแล้วลองอีกครั้ง</string>
+   <string name="recent_open_app">เปิด %1$s</string>
+   <string name="recent_close_app">ปิด %1$s</string>
+   <string name="search_map_apps">ค้นหาแอพ</string>
+   <string name="dash_layout">เค้าโครงแดชบอร์ดหน้าจอแคบ</string>
+   <string name="dash_layout_side">เคียงข้างกัน</string>
+   <string name="dash_layout_dock_bottom">ท่าเรือที่ด้านล่าง</string>
+   <string name="dash_layout_note">สำหรับยูนิตส่วนหัวแคบเท่านั้น ส่วนกว้างจะแยกออกข้างกันเสมอ ในระหว่างเซสชั่น หน้าจอรถจะถูกสร้างขึ้นใหม่พร้อมกัน (แอปที่เปิดบนรถนอกเหนือจากแผนที่จะปิด)</string>
+   <string name="ui_041" formatted="false">การตั้งค่ารถยนต์</string>
+   <string name="md_nav_connect">เชื่อมต่อ</string>
+   <string name="md_nav_car">รถ</string>
+   <string name="md_nav_diag">การวินิจฉัย</string>
+   <string name="md_quick_settings">การตั้งค่าด่วน</string>
+   <string name="md_appearance">รูปร่าง</string>
+   <string name="wp_dark_title">โหมดมืด</string>
+   <string name="wp_light_title">โหมดแสง</string>
+   <string name="wp_default">ค่าเริ่มต้น</string>
+   <string name="wp_custom">รูปของฉัน</string>
+   <string name="wp_pick">ภาพถ่าย</string>
+   <string name="wp_same">มืดเหมือนกัน.</string>
+   <string name="wp_menu_title">วอลล์เปเปอร์</string>
+   <string name="wp_menu_desc">วอลเปเปอร์ลายสีเข้มและสีอ่อน กระจกฝ้า</string>
+   <string name="wp_car_follow_hint">รถจะแสดงรถยนต์ที่ตรงกับโหมดมืดหรือสว่างของโทรศัพท์</string>
+   <string name="wp_car_photo_hint">หากต้องการใช้รูปภาพของคุณเอง ให้เลือกรูปภาพนั้นจากโทรศัพท์ในแท็บรถยนต์ของ DroidCar</string>
+   <string name="wp_glass_title">กระจกฝ้า</string>
+   <string name="wp_glass_desc">เบลอด้านหลังแท่น ป้ายแจ้งเตือน และการ์ดเพลง</string>
+   <string name="wp_preset_midnight">เที่ยงคืน</string>
+   <string name="wp_preset_aurora">ออโรร่า</string>
+   <string name="wp_preset_ember">ถ่าน</string>
+   <string name="wp_preset_graphite">กราไฟท์</string>
+   <string name="wp_preset_dawn">รุ่งอรุณ</string>
+   <string name="wp_preset_mist">หมอก</string>
+   <string name="wp_preset_meadow">ทุ่งหญ้า</string>
+   <string name="disclaimer_s1_title">นี่คืออะไร</string>
+   <string name="disclaimer_s1_body">DroidCar เป็นโปรเจ็กต์ทดลองที่ไม่เป็นทางการ โดยอนุญาตให้โทรศัพท์ Android ที่ไม่ได้รูททำหน้าที่เป็นผู้ส่ง CarPlay (บทบาทของ iPhone) แสดงตัวเรียกใช้งานรถยนต์และแอปบุคคลที่สามจากโทรศัพท์บนเครื่องรับที่รองรับ และป้อนอินพุตแบบสัมผัสของผู้รับกลับเข้าไปในจอแสดงผลเสมือนบนโทรศัพท์ \n\n โปรเจ็กต์นี้ไม่มีส่วนเกี่ยวข้องกับ Apple Inc. หรือผู้ผลิตรถยนต์ใดๆ ไม่มีการอนุญาตหรือการรับรองใดๆ ทั้งสิ้น และไม่ใช่ ผลิตภัณฑ์ที่ได้รับการรับรอง MFi \"CarPlay\" และ \"AirPlay\" เป็นเครื่องหมายการค้าของ Apple Inc. ซึ่งใช้ที่นี่เพื่ออธิบายความเข้ากันได้เท่านั้น นี่หมายถึงไม่มีความเกี่ยวข้องหรือการรับรอง</string>
+   <string name="disclaimer_s2_title">อยู่ระหว่างดำเนินการ — สิ่งต่างๆ อาจพังเมื่อใดก็ได้</string>
+   <string name="disclaimer_s2_body">นี่คือการสร้างการพัฒนา ฟีเจอร์, UI และการใช้งานโปรโตคอลอาจเปลี่ยนแปลงได้ตลอดเวลา และอาจมีข้อบกพร่องที่ยังไม่ถูกค้นพบ สัญญาว่าจะไม่มีความเสถียร ความเข้ากันได้ หรือความพร้อมใช้งาน\n\nชุดค่าผสมเดียวที่ได้รับการทดสอบคือ:\n· ผู้ส่ง: Honor Magic7 Pro (Android 17)\n· ตัวรับสัญญาณ: เฮดยูนิต Audi MIB3 (รถยนต์จริง) \n· ผู้รับ: ม้านั่งทดสอบ DiPlay บน Redmi K40 (Android 13)\n\nOโทรศัพท์อื่น ๆ , Android รุ่นและรุ่นรถยังไม่ได้รับการตรวจสอบ อาจไม่ทำงานเลยหรืออาจแสดงข้อผิดพลาดของจอแสดงผล การสัมผัสที่ไม่ตรงแนว หรือการตัดการเชื่อมต่อซ้ำๆ\n\n\"บังคับแนวนอน\" ต้องใช้ Android 14 ขึ้นไป ไม่สามารถใช้งานได้บน Android 13 และรุ่นก่อนหน้า (แผงการตั้งค่าระบุไว้)</string>
+   <string name="disclaimer_s3_title">ความปลอดภัยในการขับขี่ (โปรดอ่าน)</string>
+   <string name="disclaimer_s3_body">แอปนี้ไม่ใช่ระบบที่มีความสำคัญด้านความปลอดภัยและไม่สามารถแทนที่ระบบนำทางจากโรงงานหรือเครื่องมือของยานพาหนะได้ \n\n· เชื่อมต่อ จับคู่ และเปลี่ยนการตั้งค่าทั้งหมดขณะจอดรถ\n· ขณะขับรถ ผู้โดยสารจะต้องดำเนินการโต้ตอบใดๆ — คนขับจะต้องไม่ถือหรือใช้งานโทรศัพท์\n· ลิงก์ไร้สายอาจดรอปลงเมื่อใดก็ได้เนื่องจากการรบกวน ระบบสลีป การเปลี่ยนฮอตสปอต การเชื่อมต่อ Bluetooth ใหม่ และอื่นๆ โดยแสดง ขึ้นเป็นหน้าจอค้างหรือเป็นสีดำ การสัมผัสที่ไม่ตอบสนองหรือการนำทางถูกขัดจังหวะ\n· การตัดการเชื่อมต่อขณะขับรถอาจทำให้คุณพลาดทางเลี้ยว สูญเสียเส้นทาง หรือเสียสมาธิ เก็บระบบนำทางจากโรงงานไว้เป็นข้อมูลสำรองด้านความปลอดภัยเสมอ และคุณจะต้องรับผิดชอบอย่างเต็มที่ต่อวิธีการขับขี่ของคุณ</string>
+   <string name="disclaimer_s4_title">สิทธิ์และข้อมูล</string>
+   <string name="disclaimer_s4_body">ในการทำงาน แอปนี้จะร้องขอและใช้ความสามารถดังต่อไปนี้ โปรดตรวจสอบให้แน่ใจว่าคุณเข้าใจก่อนที่จะอนุญาต:\n\n· Shizuku (ต้องได้รับอนุญาตจากเชลล์): เพื่อสร้างจอแสดงผลเสมือนที่เชื่อถือได้ ใส่อินพุตระบบสัมผัสของรถยนต์ เขียนการตั้งค่าความเข้ากันได้ของระบบ (เช่น การบังคับให้แอปอยู่ในแนวนอน) และอ่านหน้าต่างและสถานะการแสดงผล ระหว่างการโทรเพื่อรับสาย/วางสาย ปิดเสียงไมโครโฟน และโอนสายเสียงของอีกฝ่ายไปที่รถ เพื่อป้อนไมโครโฟนในรถยนต์เป็นไมโครโฟนของโทรศัพท์ (ระบบสั่งงานด้วยเสียงและการโทร) เพื่อเปิดการเข้าถึงการแจ้งเตือนและบริการการเข้าถึงการนำทางของแอปนี้ แอปไม่ได้ใช้เพื่อเรียกใช้คำสั่งที่ไม่เกี่ยวข้องกับบริการของตัวเอง \n· การเข้าถึงการแจ้งเตือน: เพื่อแสดงสิ่งที่เล่นบนตัวเรียกใช้งานรถยนต์ เพื่ออ่านการแจ้งเตือนการโทร (ชื่อผู้โทร, รูปภาพ, ปุ่มรับสาย / วางสาย) สำหรับการ์ดสายเรียกเข้าในรถยนต์ เพื่ออ่านการแจ้งเตือนการนำทางของ Google Maps สำหรับคำแนะนำการเลี้ยวบนคลัสเตอร์ แบนเนอร์แจ้งเตือนรถยนต์เสริม เนื้อหาการแจ้งเตือนจะไม่ถูกบันทึกหรืออัปโหลด \n· ไมโครโฟน: Android ต้องการให้บันทึกเสียงจากการเล่นของโทรศัพท์ในรถยนต์ ระหว่างเสียงหรือการโทร ไมโครโฟนในรถยนต์จะเข้ามาแทนที่ไมโครโฟนของโทรศัพท์ ไม่มีการบันทึกลงในที่จัดเก็บหรืออัปโหลด \n· ตำแหน่ง / อุปกรณ์ Wi-Fi ใกล้เคียง: Android กำหนดให้เข้าร่วมฮอตสปอต Wi-Fi ของรถยนต์ (ตำแหน่งบน Android 12 อุปกรณ์ใกล้เคียงจาก 13) แอปจะไม่อ่านหรือจัดเก็บตำแหน่งของคุณ \n· Bluetooth: เพื่อจับคู่กับรถยนต์และตั้งค่าลิงก์ CarPlay (จับคู่เท่านั้น ไม่มีการเชื่อมต่อเสียง Bluetooth); \n· สิทธิ์ในการบันทึกหน้าจอ (แคสต์): เพื่อบันทึกเสียงเมื่อ \"เครื่องเสียงรถยนต์\" เปิดอยู่เท่านั้น \n· แสดงเหนือแอปอื่น ๆ: เพื่อเริ่มการเชื่อมต่อในพื้นหลังเมื่อรถยนต์ Bluetooth เชื่อมต่อ และสำหรับโอเวอร์เลย์หรี่แสงด้านข้างโทรศัพท์ \n· บริการการเข้าถึง (ตัวเลือก ปิดโดยค่าเริ่มต้น): อ่านเฉพาะข้อความการนำทางและลูกศรเลี้ยว / เลนบนหน้าจอ Amap และ Waze และเฉพาะในขณะที่รถสมัครรับคำแนะนำ สำหรับคำแนะนำในการเลี้ยวแบบคลัสเตอร์ \n· การแจ้งเตือน: การแจ้งเตือนสถานะการเชื่อมต่อที่กำลังดำเนินอยู่ \n\nข้อมูลการจับคู่ อุปกรณ์เป้าหมาย ชื่อ วอลเปเปอร์ และการตั้งค่าจะถูกจัดเก็บไว้ในอุปกรณ์นี้เท่านั้น และจะไม่มีการอัปโหลดไปยังเซิร์ฟเวอร์ใดๆ แอปนี้ไม่มีการวิเคราะห์หรือ SDK โฆษณา</string>
+   <string name="disclaimer_s5_title">การปฏิเสธความรับผิด</string>
+   <string name="disclaimer_s5_body">แอปนี้ให้บริการ \"ตามสภาพที่เป็นอยู่\" โดยไม่มีการรับประกันใดๆ ทั้งโดยชัดแจ้งหรือโดยนัย ซึ่งรวมถึงแต่ไม่จำกัดเฉพาะความสามารถเชิงพาณิชย์ ความเหมาะสมสำหรับวัตถุประสงค์เฉพาะ และการไม่ละเมิด \n\n ตามขอบเขตสูงสุดที่อนุญาตโดยกฎหมายที่บังคับใช้ ผู้เขียนและผู้มีส่วนร่วมจะไม่รับผิดชอบต่อการสูญเสียโดยตรงหรือโดยอ้อมใดๆ ที่เกิดขึ้นจากการใช้หรือการไม่สามารถใช้งานแอปนี้ - รวมถึงแต่ไม่จำกัดเพียงการเชื่อมต่อที่สูญหาย การนำทางหรือการโทรที่ถูกขัดจังหวะ ข้อมูล การสูญหาย อุปกรณ์ทำงานผิดปกติ ระบบยานพาหนะทำงานผิดปกติ และอุบัติเหตุหรือการสูญเสียที่เกิดจากการใช้โทรศัพท์หรือการเสียสมาธิขณะขับรถ \n\n ไม่ว่าคุณจะใช้แอพนี้ วิธีกำหนดค่าและใช้งานแอป และในสถานการณ์ใด เป็นการตัดสินใจของคุณเองทั้งหมดและเป็นความเสี่ยงของคุณเอง หากคุณไม่เห็นด้วยกับข้อใดๆ ข้างต้น ให้แตะ \"ปฏิเสธ\" และถอนการติดตั้งแอป</string>
+   <string name="disclaimer_s6_title">โอเพ่นซอร์สและข้อเสนอแนะ</string>
+   <string name="disclaimer_s6_body">นี่เป็นโปรเจ็กต์ทดลองส่วนบุคคล ซึ่งเปิดแหล่งที่มาภายใต้ GNU GPL v3.0 ยินดีรายงานข้อผิดพลาด แต่ไม่มีกำหนดเวลาการแก้ไข เนื่องจากเกี่ยวข้องกับการใช้งานโปรโตคอลและความแตกต่างระหว่าง ROM บุคคลที่สาม ปัญหาบางอย่างอาจไม่สามารถแก้ไขได้\n\nข้อกำหนดทั้งหมด (สถานะที่ไม่เป็นทางการ เครื่องหมายการค้า คำเตือนด้านความปลอดภัย ขอบเขตที่ทดสอบ) อยู่ใน DISCLAIMER.md ที่รากของพื้นที่เก็บข้อมูลจากแหล่งเดียวกันกับหน้านี้</string>
+   <string name="disclaimer_subtitle_first">โปรดอ่านข้อความนี้ให้ครบถ้วนก่อนใช้งานครั้งแรก หลังจากยอมรับแล้ว คุณสามารถเปิดใหม่จากหน้าจอหลักได้ตลอดเวลา</string>
+   <string name="disclaimer_subtitle_view">คุณสามารถกลับมาที่ประกาศนี้ได้ตลอดเวลา (เวอร์ชันปัจจุบัน v%1$d)</string>
+   <string name="disclaimer_accept">ยอมรับ</string>
+   <string name="disclaimer_accept_wait">ยอมรับ (%1$ds)</string>
+   <string name="disclaimer_close">ปิด</string>
+   <string name="disclaimer_hint_scroll_wait">เลื่อนลงมาด้านล่างแล้วรอ %1$d s</string>
+   <string name="disclaimer_hint_wait">กรุณารอ %1$d ก่อนที่จะยอมรับ</string>
+   <string name="disclaimer_hint_scroll">เลื่อนไปที่ด้านล่างเพื่อดำเนินการต่อ</string>
+   <string name="md_car_screenshot">แคปหน้าจอรถ</string>
+   <string name="md_car_screenshot_desc">บันทึกเป็น PNG เพื่อดาวน์โหลด/DroidCar (ขณะเชื่อมต่อ)</string>
+   <string name="md_car_screenshot_failed">การจับภาพล้มเหลว: เชื่อมต่อกับรถยนต์ก่อน</string>
+   <string name="notif_apps">แอพแจ้งเตือน</string>
+   <string name="notif_apps_all">แอพทั้งหมด</string>
+   <string name="notif_apps_count">เลือก %1$d แล้ว</string>
+   <string name="notif_apps_done">เสร็จแล้ว</string>
+   <string name="notif_now">ตอนนี้</string>
+   <string name="chat_mode">เค้าโครงแท็บเล็ต</string>
+   <string name="chat_mode_note">WhatsApp, Telegram, WeChat, ChatGPT, YouTube และอื่นๆ ใช้รูปแบบแท็บเล็ตของพวกเขา ใช้ในครั้งถัดไปที่แอปเปิดขึ้น</string>
+   <string name="assistive_dot">จุดช่วยเหลือ</string>
+   <string name="assistive_dot_note">จุดลากเล็กๆ ที่ด้านบนของหน้าจอรถ แตะเพื่อย้อนกลับ / หน้าแรก / ล่าสุด</string>
+   <string name="assistive_dot_size">ขนาดจุดช่วยเหลือ</string>
+   <string name="md_hooks">การเชื่อมต่ออัตโนมัติ</string>
+   <string name="md_hooks_desc">ส่งความตั้งใจของคุณเองในการเชื่อมต่อหรือยกเลิกการเชื่อมต่อ (เช่น Tasker)</string>
+   <string name="md_hooks_connected">เมื่อเชื่อมต่อ</string>
+   <string name="md_hooks_disconnected">เมื่อตัดการเชื่อมต่อ</string>
+   <string name="md_hooks_test">ทดสอบ</string>
+   <string name="md_hooks_intro">Intent เหล่านี้จะถูกส่งตามลำดับเมื่อรถเชื่อมต่อ / ตัดการเชื่อมต่อ (เช่น "Send Intent" ของ MacroDroid ทำงานร่วมกับ Tasker เป็นต้น) แต่ละคนมี droidcar_event พิเศษ = เชื่อมต่อ / ตัดการเชื่อมต่อ</string>
+   <string name="md_hooks_empty">ยังไม่มีเจตนาใดๆ</string>
+   <string name="md_hooks_add">เพิ่มความตั้งใจ</string>
+   <string name="md_hooks_edit">แก้ไขเจตนา</string>
+   <string name="md_hooks_test_all">ทดสอบทั้งหมด</string>
+   <string name="md_hooks_none_enabled">ไม่มี Intent ที่เปิดใช้งาน</string>
+   <string name="md_hooks_unnamed">(ไม่มีชื่อ)</string>
+   <string name="md_hooks_target">เป้า</string>
+   <string name="md_hooks_target_broadcast">ออกอากาศ</string>
+   <string name="md_hooks_target_activity">กิจกรรม</string>
+   <string name="md_hooks_target_service">บริการ</string>
+   <string name="md_hooks_action">การกระทำ</string>
+   <string name="md_hooks_package">บรรจุุภัณฑ์</string>
+   <string name="md_hooks_pick_app">เลือกแอป</string>
+   <string name="md_hooks_class">คลาส (ไม่บังคับ โดยขึ้นต้นด้วย . หมายถึงภายในแพ็คเกจ)</string>
+   <string name="md_hooks_data">URI ข้อมูล (ไม่บังคับ)</string>
+   <string name="md_hooks_mime">ประเภท MIME (ไม่บังคับ)</string>
+   <string name="md_hooks_categories">หมวดหมู่ (ไม่บังคับ คั่นด้วยเครื่องหมายจุลภาค)</string>
+   <string name="md_hooks_extras">บริการพิเศษ</string>
+   <string name="md_hooks_add_extra">เพิ่มพิเศษ</string>
+   <string name="md_hooks_extra_key">สำคัญ</string>
+   <string name="md_hooks_extra_value">ค่า</string>
+   <string name="md_hooks_extra_note">แตะแท็กประเภทเพื่อสลับ string / int / long / boolean / float</string>
+   <string name="md_hooks_save">บันทึก</string>
+   <string name="md_hooks_delete">ลบ</string>
+   <string name="md_hooks_err_empty">กรอกการดำเนินการ แพ็คเกจ คลาส หรือข้อมูลอย่างน้อยหนึ่งรายการ</string>
+   <string name="md_hooks_err_class">ชั้นเรียนจำเป็นต้องมีแพ็คเกจ</string>
+   <string name="md_hooks_err_extra">ค่าพิเศษไม่ถูกต้อง: %1$s</string>
+   <string name="md_wait_reconnect">รอให้รถเชื่อมต่อใหม่</string>
+   <string name="md_wait_reconnect_desc">เมื่อดับแล้ว การตัดการเชื่อมต่อจากรถจะสิ้นสุดเซสชันและปล่อย Bluetooth และฮอตสปอต</string>
+   <string name="clarity_first">ภาพคมชัดยิ่งขึ้น</string>
+   <string name="clarity_first_note">ข้อความที่คมชัดยิ่งขึ้น เฮดยูนิตบางยูนิตจะแสดงหน้าจอสีดำ ปิดเครื่องถ้าเป็นเช่นนั้น ใช้การเชื่อมต่อถัดไป</string>
+   <string name="hevc_video">วิดีโอ HEVC (อัตโนมัติเมื่อรองรับ)</string>
+   <string name="hevc_video_note">ใช้ H.265 เมื่อเฮดยูนิตรองรับ ซึ่งประหยัดข้อมูลได้ 30–50% ปิดถ้าหน้าจอรถยนต์ยังคงเป็นสีดำ ใช้การเชื่อมต่อถัดไป</string>
+   <string name="covered_title">ขอบผ้าคลุมรถ</string>
+   <string name="covered_top">สูงสุด</string>
+   <string name="covered_bottom">ด้านล่าง</string>
+   <string name="covered_left">ซ้าย</string>
+   <string name="covered_right">ขวา</string>
+   <string name="covered_note">เก็บภาพไว้นอกขอบที่รถดึงแผงหน้าปัดหรือแถบสถานะ ดำเนินการโดยอัตโนมัติเมื่อรถรายงาน; เพิ่มอีกที่นี่หากยังไม่เพียงพอ CarPlay เท่านั้น ใช้การเชื่อมต่อครั้งถัดไป จดจำไว้ต่อคัน</string>
+   <string name="call_incoming">สายเรียกเข้า</string>
+   <string name="call_active">เมื่อโทร</string>
+   <string name="call_unknown">ผู้โทรที่ไม่รู้จัก</string>
+   <string name="call_answer">คำตอบ</string>
+   <string name="call_decline">ปฏิเสธ</string>
+   <string name="call_hang_up">วางสาย</string>
+   <string name="call_mute">ปิดเสียง</string>
+   <string name="call_unmute">เปิดเสียง</string>
+   <string name="setup_next">ต่อไป</string>
+   <string name="setup_back">กลับ</string>
+   <string name="setup_finish">เริ่มต้นเลย</string>
+   <string name="setup_grant">อนุญาต</string>
+   <string name="setup_menu_title">คู่มือการตั้งค่า</string>
+   <string name="setup_menu_desc">เรียกใช้การตั้งค่าครั้งแรกอีกครั้ง</string>
+   <string name="setup_welcome_title">ยินดีต้อนรับสู่ DroidCar</string>
+   <string name="setup_welcome_body">เปลี่ยนโทรศัพท์ของคุณให้เป็นแหล่งสัญญาณไร้สาย CarPlay / Android Auto และใช้แผนที่ เพลง และแอปโทรศัพท์ของคุณบนหน้าจอรถยนต์ \n\nขั้นตอนถัดไปจะตั้งค่าการอนุญาตและตัวเลือกทั่วไปภายในเวลาประมาณหนึ่งนาที ทุกขั้นตอนสามารถข้ามและเปลี่ยนแปลงได้ในภายหลังในการตั้งค่า</string>
+   <string name="setup_disclaimer_title">ข้อสงวนสิทธิ์</string>
+   <string name="setup_disclaimer_body">DroidCar เป็นโครงการทดลองอย่างไม่เป็นทางการ ไม่มีส่วนเกี่ยวข้องกับ Apple หรือผู้ผลิตรถยนต์รายใด และไม่ใช่ผลิตภัณฑ์ MFi เชื่อมต่อและเปลี่ยนการตั้งค่าขณะจอดรถเท่านั้น \n\nอ่านและยอมรับข้อจำกัดความรับผิดชอบเพื่อดำเนินการต่อ</string>
+   <string name="setup_disclaimer_read">อ่านและยอมรับ</string>
+   <string name="setup_perm_title">สิทธิ์</string>
+   <string name="setup_perm_body">อนุญาตสิทธิ์ทีละรายการ ต้องใช้ Shizuku ส่วนฟีเจอร์ที่ต้องใช้สิทธิ์อื่นจะใช้งานไม่ได้หากไม่อนุญาต</string>
+   <string name="setup_perm_shizuku">Shizuku</string>
+   <string name="setup_perm_shizuku_desc">สร้างหน้าจอเสมือนของรถยนต์ ฉีดสัมผัสและบันทึกเสียงของระบบ (ไม่ต้องรูท เริ่มต้นผ่านการดีบักแบบไร้สาย)</string>
+   <string name="setup_perm_shizuku_install">ติดตั้ง</string>
+   <string name="setup_perm_shizuku_start">เริ่ม</string>
+   <string name="setup_perm_bt">Bluetooth</string>
+   <string name="setup_perm_bt_desc">เปิดเซสชัน CarPlay Bluetooth กับรถยนต์</string>
+   <string name="setup_perm_wifi">บริเวณใกล้เคียง Wi-Fi</string>
+   <string name="setup_perm_wifi_desc">เข้าร่วมฮอตสปอตของรถโดยอัตโนมัติ</string>
+   <string name="setup_perm_notify">การแจ้งเตือน</string>
+   <string name="setup_perm_notify_desc">แสดงการแจ้งเตือนสถานะการเชื่อมต่อ</string>
+   <string name="setup_perm_overlay">แสดงเหนือแอปอื่นๆ</string>
+   <string name="setup_perm_overlay_desc">จำเป็นต้องเชื่อมต่ออัตโนมัติในรถยนต์และสำหรับฝาครอบสลัว</string>
+   <string name="setup_perm_listener">การเข้าถึงการแจ้งเตือน</string>
+   <string name="setup_perm_listener_desc">ชื่อเพลงและหน้าปกบนการ์ดเพลง ป้ายแจ้งเตือนรถ การ์ดโทร</string>
+   <string name="setup_car_title">รถของคุณ</string>
+   <string name="setup_car_body">เลือกรถที่จะเชื่อมต่อ “อัตโนมัติ” จะเชื่อมต่อกับรถที่จับคู่ไว้ซึ่งรองรับ CarPlay</string>
+   <string name="setup_car_auto">อัตโนมัติ (รถคู่ใดก็ได้)</string>
+   <string name="setup_car_none">ยังไม่มีอุปกรณ์ที่จับคู่ไว้ โปรดจับคู่กับรถในการตั้งค่า Bluetooth ของโทรศัพท์ก่อน</string>
+   <string name="setup_car_need_bt">โปรดอนุญาตการเข้าถึง Bluetooth ก่อน</string>
+   <string name="setup_car_bt_settings">การตั้งค่า Bluetooth</string>
+   <string name="setup_conn_title">การเชื่อมต่อและล็อคหน้าจอ</string>
+   <string name="setup_auto_connect">เชื่อมต่ออัตโนมัติในรถยนต์</string>
+   <string name="setup_auto_connect_desc">เริ่มเชื่อมต่อเมื่อ Bluetooth ของรถเชื่อมต่อแล้ว</string>
+   <string name="setup_lock_fake">ล็อคปลอม (เนียนกว่า)</string>
+   <string name="setup_lock_fake_desc">เมื่อไม่ได้ใช้งาน โทรศัพท์จะยังเปิดอยู่และแสดงหน้าจอมืด แตะสองครั้งเพื่อปลุก หน้าจอรถยังทำงานที่ 60 fps แต่ใช้แบตเตอรี่มากขึ้น</string>
+   <string name="setup_lock_real">ล็อคจริง (ประหยัดแบตเตอรี่)</string>
+   <string name="setup_lock_real_desc">โทรศัพท์จะล็อกตามปกติและยังสตรีมภาพไปยังรถ แต่ระบบจะจำกัดอัตราเฟรมไว้ที่ประมาณ 30 fps</string>
+   <string name="setup_dash_title">แดชบอร์ด</string>
+   <string name="setup_dash_body">หน้าจอแรกหลังจากเชื่อมต่อ: แผนที่และการ์ดเพลง</string>
+   <string name="setup_map_left">แผนที่อยู่ทางซ้าย เพลงอยู่ทางขวา</string>
+   <string name="setup_map_right">เพลงทางซ้าย แผนที่ทางขวา</string>
+   <string name="setup_default_map">แผนที่เริ่มต้น</string>
+   <string name="setup_default_map_desc">แอพแผนที่ใดที่แดชบอร์ดใช้</string>
+   <string name="setup_desktop_apps">แอพบนหน้าจอหลัก</string>
+   <string name="setup_desktop_apps_desc">แอพใดบ้างที่หน้าจอหลักของรถยนต์แสดง</string>
+   <string name="setup_wallpaper_title">วอลเปเปอร์ติดรถยนต์</string>
+   <string name="setup_wallpaper_body">อันหนึ่งสำหรับความมืดและอีกอันสำหรับโหมดสว่าง สลับตามธีมของโทรศัพท์ คุณสามารถตั้งค่ารูปภาพของคุณเองได้ในภายหลังบนแท็บรถยนต์</string>
+   <string name="setup_wallpaper_dark">โหมดมืด</string>
+   <string name="setup_wallpaper_light">โหมดแสง</string>
+   <string name="setup_notif_title">การแจ้งเตือนรถยนต์</string>
+   <string name="setup_notif_body">แสดงแบนเนอร์ที่ด้านบนของหน้าจอรถเพื่อรับการแจ้งเตือนใหม่ จำกัดไว้เฉพาะบางแอป หรือเลือกไม่มีเลยเพื่ออนุญาตทั้งหมด</string>
+   <string name="setup_notif_apps_loading">กำลังโหลดแอป...</string>
+   <string name="setup_extras_title">บริการพิเศษ</string>
+   <string name="setup_extras_cluster_desc">ส่งข้อมูลแบบเลี้ยวต่อเลี้ยวและข้อมูลเพลงไปยังแผงหน้าปัดหรือ HUD (Amap และ Waze จำเป็นต้องมีบริการการเข้าถึง โดยจะเปิดโดยอัตโนมัติ)</string>
+   <string name="setup_extras_dot_desc">จุดลอยบนหน้าจอรถ พร้อมปุ่มย้อนกลับ หน้าหลัก และแอปล่าสุด</string>
+   <string name="setup_done_title">คุณพร้อมแล้ว</string>
+   <string name="setup_proto_title">โปรโตคอลใดที่จะใช้</string>
+   <string name="setup_proto_body">เลือกอันที่รถของคุณรองรับ คุณสามารถสลับได้ตลอดเวลาที่ด้านบนเริ่มในหน้าแรก เมื่อเปิดการเชื่อมต่ออัตโนมัติ รถจะได้รับโปรโตคอลที่เชื่อมต่อครั้งล่าสุด</string>
+   <string name="setup_proto_carplay">CarPlay</string>
+   <string name="setup_proto_carplay_desc">รถรองรับ CarPlay แบบไร้สาย (รถยนต์ส่วนใหญ่)</string>
+   <string name="setup_proto_aa">Android Auto</string>
+   <string name="setup_proto_aa_desc">รถรองรับ Android Auto แบบไร้สาย (รุ่นทดลอง)</string>
+   <string name="setup_proto_carlife">CarLife</string>
+   <string name="setup_proto_carlife_desc">เฮดยูนิต Baidu CarLife (ทดลอง)</string>
+   <string name="setup_proto_carlink">CarLink</string>
+   <string name="setup_proto_carlink_desc">เฮดยูนิต ICCOA CarLink (ทดลอง)</string>
+   <string name="setup_done_body">เปิด CarPlay หรือ Android Auto แบบไร้สายบนรถ แล้วแตะ “เริ่มเชื่อมต่อ” ในหน้าหลัก หากเปิดการเชื่อมต่ออัตโนมัติไว้ ระบบจะเริ่มเชื่อมต่อเองเมื่อโทรศัพท์เชื่อมต่อ Bluetooth กับรถ\n\nหากพบปัญหา ให้แตะ “รายงานปัญหา” ในแท็บวินิจฉัย ระบบจะกรอกข้อมูลโทรศัพท์ เวอร์ชันแอป และบันทึกให้โดยอัตโนมัติ เปลี่ยนการตั้งค่าได้ที่แท็บรถ และเปิดคู่มือการตั้งค่าอีกครั้งได้จากแท็บเดียวกัน</string>
+   <string name="setup_shizuku_needed">หากไม่มี Shizuku DroidCar ไม่สามารถเชื่อมต่อกับรถยนต์ได้ ดำเนินการต่อหรือไม่?</string>
+   <string name="setup_continue_anyway">ดำเนินการต่อต่อไป</string>
+   <string name="md_auto_play">เล่นเพลงเมื่อเชื่อมต่อ</string>
+   <string name="md_auto_play_desc">เล่นเพลงสุดท้ายต่อเมื่อเชื่อมต่อรถยนต์แล้ว</string>
+   <string name="setup_dot_size">ขนาดจุด</string>
+   <string name="iccoa_msg_auth_done">ICCOA : ยืนยันแล้ว รอช่องรถ…</string>
+   <string name="iccoa_msg_auth_failed">ICCOA ล้มเหลวในขั้นตอน %1$s (%2$s) %3$s</string>
+   <string name="iccoa_msg_authenticating">กำลังยืนยัน ICCOA...</string>
+   <string name="iccoa_msg_bluetooth_closed">การเชื่อมต่อ ICCOA Bluetooth ปิด (สถานะ=%1$d)</string>
+   <string name="iccoa_msg_bluetooth_connect_failed">ไม่สามารถเชื่อมต่อผ่าน Bluetooth (%1$s)</string>
+   <string name="iccoa_msg_bluetooth_timeout">การเชื่อมต่อ ICCOA Bluetooth หมดเวลา</string>
+   <string name="iccoa_msg_car_ended">รถสิ้นสุดการเชื่อมต่อ ICCOA</string>
+   <string name="iccoa_msg_car_no_answer">รถก็ไม่ตอบสนอง ป้อนรหัสปัจจุบันจากหน้าจอ</string>
+   <string name="iccoa_msg_channel_closed">ช่อง ICCOA %1$d ปิด (%2$s)</string>
+   <string name="iccoa_msg_checking_code">กำลังตรวจสอบรหัส ICCOA...</string>
+   <string name="iccoa_msg_code_rejected">รถปฏิเสธรหัส (status=%1$d)</string>
+   <string name="iccoa_msg_code_send_error">ไม่สามารถส่งรหัส ICCOA (%1$s)</string>
+   <string name="iccoa_msg_code_send_failed">ไม่สามารถส่งรหัสได้ ป้อน PIN ปัจจุบัน</string>
+   <string name="iccoa_msg_connecting_bluetooth">กำลังเชื่อมต่อกับ ICCOA ผ่าน Bluetooth...</string>
+   <string name="iccoa_msg_connection_error">ข้อผิดพลาดในการเชื่อมต่อ ICCOA (%1$s)</string>
+   <string name="iccoa_msg_control_queue_full">คิวควบคุม ICCOA เต็ม</string>
+   <string name="iccoa_msg_enter_code">กรอกรหัสหกหลักจากหน้าจอรถยนต์</string>
+   <string name="iccoa_msg_hint_car_error">รถรายงานข้อผิดพลาดภายใน</string>
+   <string name="iccoa_msg_hint_confirm_on_car">รถขอคำยืนยันบนหน้าจอ</string>
+   <string name="iccoa_msg_hint_mode_rejected">รถปฏิเสธโหมดการเชื่อมต่อ</string>
+   <string name="iccoa_msg_hint_new_pin">รถขอการเชื่อมต่อใหม่ด้วยรหัส</string>
+   <string name="iccoa_msg_hint_pin_mac">รหัสและการตอบสนองของรถไม่ตรงกัน เริ่มการเชื่อมต่อใหม่ด้วยรหัสปัจจุบัน</string>
+   <string name="iccoa_msg_hint_rejected">รถปฏิเสธการเชื่อมต่อ</string>
+   <string name="iccoa_msg_hint_send_report">ส่งออกบันทึกจาก DroidCar</string>
+   <string name="iccoa_msg_no_auth_method">ไม่มีวิธีการลงชื่อเข้าใช้ ICCOA ที่ยืนยันแล้ว</string>
+   <string name="iccoa_msg_no_channel">อุปกรณ์ไม่มีช่อง ICCOA (%1$s)</string>
+   <string name="iccoa_msg_no_control_channel">รถไม่เปิดช่องควบคุม ICCOA</string>
+   <string name="iccoa_msg_quick_bluetooth_error">ด่วน: ข้อผิดพลาด Bluetooth (%1$s)</string>
+   <string name="iccoa_msg_quick_checking">ICCOA Quick: กำลังตรวจสอบโทรศัพท์ที่เชื่อถือได้...</string>
+   <string name="iccoa_msg_quick_not_confirmed">ด่วนไม่ได้รับการยืนยัน ป้อน PIN ปัจจุบันของรถยนต์</string>
+   <string name="iccoa_msg_quick_queue_error">ด่วน: ข้อผิดพลาดของคิว Bluetooth</string>
+   <string name="iccoa_msg_send_timeout">การส่งข้อมูล ICCOA หมดเวลา</string>
+   <string name="iccoa_msg_services_error">ข้อผิดพลาดบริการ Bluetooth (%1$s)</string>
+   <string name="iccoa_msg_services_request_failed">ไม่สามารถขอบริการ ICCOA ได้</string>
+   <string name="iccoa_msg_wifi_changed">เครือข่ายรถ Wi-Fi เปลี่ยนไป กำลังเชื่อมต่อ ICCOA อีกครั้ง...</string>
+   <string name="iccoa_msg_wifi_connecting">การเชื่อมต่อกับรถ Wi-Fi ยืนยันคำขอ Android</string>
+   <string name="iccoa_msg_wifi_denied">Android บล็อกการเชื่อมต่อกับรถยนต์ Wi-Fi (%1$s)</string>
+   <string name="iccoa_msg_wifi_direct_unsupported">รถขอ Wi-Fi Direct. ICCOA เวอร์ชันนี้รองรับเฉพาะโหมดจุดเข้าใช้งาน (AP) เท่านั้น</string>
+   <string name="iccoa_msg_wifi_lost">ขาดการเชื่อมต่อกับรถ Wi-Fi</string>
+   <string name="iccoa_msg_wifi_no_gateway">เชื่อมต่อรถยนต์ Wi-Fi แล้ว แต่ไม่ได้รับที่อยู่เกตเวย์ที่ได้รับการยืนยัน</string>
+   <string name="iccoa_msg_wifi_no_ipv4">ไม่ได้รับที่อยู่ IPv4 จากรถยนต์ Wi-Fi</string>
+   <string name="iccoa_msg_wifi_params_invalid">การตั้งค่า ICCOA Wi-Fi ไม่ถูกต้อง (%1$s)</string>
+   <string name="iccoa_msg_wifi_request_failed">ไม่สามารถขอรถ Wi-Fi (%1$s) ได้</string>
+   <string name="iccoa_msg_wifi_unavailable">การเชื่อมต่อ Wi-Fi ในรถยนต์ถูกยกเลิกหรือหมดเวลา</string>
+   <string name="iccoa_msg_wifi_waiting_gateway">เชื่อมต่อ Wi-Fi แล้ว กำลังรอที่อยู่เกตเวย์ของรถยนต์...</string>
+   <string name="iccoa_pin_title">การจับคู่เฮดยูนิต ICCOA</string>
+   <string name="iccoa_pin_cancel">ยกเลิก</string>
+   <string name="iccoa_pin_connect">เชื่อมต่อ</string>
+   <string name="aa_cert_title">ใบรับรอง Android Auto</string>
+   <string name="aa_cert_desc">ใบรับรองของ Google จะถูกดาวน์โหลดและอัปเดตโดยอัตโนมัติ คุณสามารถนำเข้าของคุณเองได้ที่นี่</string>
+   <string name="aa_cert_explain">หัวหน้าโรงงานที่เข้มงวดยอมรับเฉพาะใบรับรอง Android Auto ที่ออกโดย Google เท่านั้น เมื่อคุณใช้ Android Auto, DroidCar จะดาวน์โหลดด้วยตัวเองและตรวจสอบตัวใหม่ทุกวัน (ไม่ได้เชื่อมต่ออยู่) ไม่มีอะไรให้ทำด้วยมือ นอกจากนี้ยังมีใบรับรองที่สร้างขึ้นเองซึ่งเฮดยูนิตบางยูนิตยอมรับ หากเฮดยูนิตปฏิเสธใบรับรอง การเชื่อมต่อถัดไปจะเสนอใบรับรองถัดไป</string>
+   <string name="aa_cert_self">ลงนามด้วยตนเอง</string>
+   <string name="aa_cert_until">ใช้ได้จนถึง %1$s</string>
+   <string name="aa_cert_close">ปิด</string>
+   <string name="aa_cert_import">นำเข้าไฟล์</string>
+   <string name="aa_cert_pick_cert">เลือกไฟล์ใบรับรอง (PEM) ก่อน</string>
+   <string name="aa_cert_pick_key">ตอนนี้เลือกไฟล์คีย์ส่วนตัว (PEM, PKCS#8)</string>
+   <string name="aa_cert_import_done">นำเข้า: %1$s</string>
+   <string name="aa_cert_import_failed">การนำเข้าล้มเหลว: %1$s</string>
+   <string name="fgs_channel_name">การเชื่อมต่อ DroidCar</string>
+   <string name="fgs_title">DroidCar กำลังเชื่อมต่อกับรถ</string>
+   <string name="fgs_text">การรอหรือการรักษาการเชื่อมต่อของรถ เปิดแอปเพื่อหยุดมัน</string>
+   <string name="pure_black_title">โหมดมืดดำบริสุทธิ์</string>
+   <string name="pure_black_desc">โหมดมืดบนพื้นหลังสีดำล้วน (ประหยัดพลังงานบน OLED)</string>
+   <string name="hero_detail_screen">หน้าจอ</string>
+   <string name="hero_detail_time">เชื่อมต่อเพื่อ</string>
+   <string name="hero_detail_audio">เสียง</string>
+   <string name="hero_dim">สลัว</string>
+   <string name="hero_diag_tools">เครื่องมือ</string>
+   <string name="page_car_title">รถ</string>
+   <string name="page_car_subtitle">หน้าจอรถยนต์ แผงหน้าปัด และระบบอัตโนมัติ</string>
+   <string name="page_diag_title">การวินิจฉัย</string>
+   <string name="page_diag_subtitle">แนบบันทึกเมื่อคุณรายงานปัญหา</string>
+   <string name="hero_connected_chip">เชื่อมต่อแล้ว</string>
+   <string name="hotspot_auto_hint">ให้บริการโดยรถยนต์เมื่อเชื่อมต่อแล้ว</string>
+   <string name="sp_back">กลับ</string>
+   <string name="sp_sec_general">ทั่วไป</string>
+   <string name="default_music">แอปเพลงเริ่มต้น</string>
+   <string name="default_music_desc">เครื่องเล่นการ์ดเพลงจะเปิดขึ้น</string>
+   <string name="default_music_last">ใช้ครั้งสุดท้าย</string>
+   <string name="default_music_note">เปิดโดยการแตะบนการ์ดเพลงในขณะที่ไม่มีการเล่นเพลง</string>
+   <string name="sp_sec_dashboard">แดชบอร์ด</string>
+   <string name="sp_sec_video">รูปภาพและการเข้ารหัส</string>
+   <string name="sp_sec_connection">การเชื่อมต่อและพลังงาน</string>
+   <string name="sp_sec_advanced">ขั้นสูง</string>
+   <string name="sp_ori_orphans">แอป %1$d ที่ไม่อยู่ในรายการอีกต่อไปยังคงมีการแทนที่แนวนอน แตะเพื่อล้าง</string>
+   <string name="sp_ori_row_leftover">การแทนที่แนวนอนของระบบสำหรับ “%1$s” ยังคงเปิดอยู่ (อาจจะเหลือจากก่อนหน้านี้)</string>
+   <string name="rows_on_desktop">บนเดสก์ท็อป (%1$d)</string>
+   <string name="rows_off_desktop">ไม่อยู่บนเดสก์ท็อป (%1$d)</string>
+   <string name="phase_waiting_other_protocol">รอรถ %1$s…</string>
+   <string name="carhost_carapp_error_api_level">%1$s ต้องการระดับ API ของรถยนต์ %2$d; DroidCar รองรับ %3$d</string>
+   <string name="carhost_carapp_error_cant_start">%1$s ไม่สามารถสตาร์ทได้: %2$s</string>
+   <string name="carhost_carapp_error_google_only">%1$s ยอมรับเฉพาะ Android Auto ของ Google เท่านั้น แผ่นปะจะต้องปล่อยให้มันยอมรับโฮสต์ของรถคันอื่นได้</string>
+   <string name="carhost_carapp_error_no_answer">%1$s ไม่ตอบ อาจยอมรับเฉพาะ Android Auto ของ Google เท่านั้น</string>
+   <string name="carhost_carapp_error_refused">%1$s ปฏิเสธการเชื่อมต่อ</string>
+   <string name="carhost_carapp_error_start">ไม่สามารถสตาร์ท %1$s ได้</string>
+   <string name="carhost_carapp_error_stopped">%1$s หยุดแล้ว</string>
+   <string name="carhost_carapp_error_stopped_repeatedly">%1$s ขัดข้องสามครั้งติดต่อกันและไม่สามารถรีสตาร์ทได้อีกต่อไป</string>
+   <string name="carhost_common_clear">ชัดเจน</string>
+   <string name="carhost_common_no_items">ไม่มีรายการ</string>
+   <string name="carhost_common_nothing_to_show">ไม่มีอะไรจะแสดง</string>
+   <string name="carhost_common_ok">ตกลง</string>
+   <string name="carhost_common_something_went_wrong">มีบางอย่างผิดพลาด</string>
+   <string name="carhost_common_try_again">ลองอีกครั้ง</string>
+   <string name="carhost_common_unsupported_screen">หน้าจอนี้ยังไม่รองรับ</string>
+   <string name="carhost_kbd_letters_label">เอบีซี</string>
+   <string name="carhost_kbd_symbols_label">\?123</string>
+   <string name="carhost_media_action_search">ค้นหา</string>
+   <string name="carhost_media_playing_from">กำลังเล่นจาก %1$s</string>
+   <string name="carhost_msg_message_count_many">ข้อความ %1$d</string>
+   <string name="carhost_msg_message_count_one">1 ข้อความ</string>
+   <string name="carhost_nav_next_step_then">แล้ว</string>
+   <string name="carhost_notif_parked_only_text">จอดรถเพื่อใช้สิ่งนี้</string>
+   <string name="carhost_notif_parked_only_title">ไม่สามารถใช้ได้ในขณะขับรถ</string>
+   <string name="carhost_tpl_no_results">ไม่มีผลลัพธ์</string>
+   <string name="carhost_tpl_parked_only">สามารถใช้ได้เมื่อจอดรถ</string>
+   <string name="carhost_tpl_password_hint">รหัสผ่าน</string>
+   <string name="carhost_tpl_sign_in_parked_only">คุณสามารถลงชื่อเข้าใช้เมื่อจอดรถได้</string>
+   <string name="aa_exit_to_car">รถ</string>
+   <string name="known_cars_title">รถยนต์ที่เชื่อมต่อ</string>
+   <string name="known_cars_desc">เฮดยูนิตที่เชื่อมต่อ ตามโปรโตคอล และการตั้งค่าที่แต่ละอันเก็บไว้</string>
+   <string name="known_cars_empty">ยังไม่มีรถเชื่อมต่อเลย</string>
+   <string name="known_cars_note">การตั้งค่าการแสดงผลและการเชื่อมต่อ (เค้าโครงแดชบอร์ด สเกล อัตราเฟรม HEVC ความชัดเจนก่อน เครื่องเสียงรถยนต์ รอการเชื่อมต่อใหม่ คันเร่งแบบสัมผัส) จะถูกเก็บไว้ต่อคัน โดยรถแต่ละคันจะมีค่าเป็นของตัวเอง</string>
+   <string name="known_cars_last">เชื่อมต่อครั้งล่าสุด %1$s · %2$d</string>
+   <string name="known_cars_forget_title">ลืม “%1$s” ไปหรือเปล่า?</string>
+   <string name="known_cars_forget_msg">ลบออกจากรายการพร้อมกับการตั้งค่าที่เก็บไว้ การเชื่อมต่อครั้งต่อไปจะเริ่มต้นจากการตั้งค่าปัจจุบัน</string>
+   <string name="known_cars_forget">ลืม</string>
+   <string name="aa_phase_waiting">กำลังรอรถ Android Auto (จับคู่และเชื่อมต่อผ่าน Bluetooth)...</string>
+   <string name="aa_phase_bluetooth">กำลังเชื่อมต่อกับ %1$s ผ่าน Bluetooth...</string>
+   <string name="aa_phase_negotiating">การตั้งค่าไร้สาย Android Auto กับรถยนต์...</string>
+   <string name="aa_phase_wifi">กำลังเข้าร่วมฮอตสปอตของรถ %1$s…</string>
+   <string name="aa_phase_server">กำลังเชื่อมต่อกับบริการ Android Auto ของรถยนต์...</string>
+   <string name="aa_phase_session">กำลังเริ่มเซสชัน Android Auto...</string>
+   <string name="aa_phase_retry">รถไม่ตอบ กำลังลองอีกครั้งใน %1$d s...</string>
+   <string name="car_ui_scale_note">กำหนดขนาดแยกสำหรับแอปแผนที่แต่ละแอปบนรถคันนี้ (ค่าเริ่มต้นคืออัตโนมัติ) การเปลี่ยนแปลงมีผลทันที แผนที่ Amap เวอร์ชันรถยนต์จะรีสตาร์ทและเส้นทางปัจจุบันจะหายไป</string>
+   <string name="car_ui_scale_done">เสร็จแล้ว</string>
+   <string name="car_ui_scale_none">ไม่ได้ติดตั้งแอปแผนที่</string>
+   <string name="car_ui_scale_auto">อัตโนมัติ</string>
+   <string name="car_ui_scale_reset">กลับสู่อัตโนมัติ</string>
+   <string name="car_sec_connection">การเชื่อมต่อ</string>
+   <string name="car_sec_screen">จอรถ</string>
+   <string name="car_sec_desktop">หน้าจอหลักและรูปลักษณ์</string>
+   <string name="car_sec_apps">แอปบนรถ</string>
+   <string name="car_sec_phone">โทรศัพท์</string>
+   <string name="page_picture_desc">ความละเอียด อัตราเฟรม คุณภาพของภาพ ระบบสัมผัส และขอบที่ครอบคลุม</string>
+   <string name="page_dashboard_desc">เค้าโครง แผนที่และตำแหน่งเพลง ข้อมูลการนำทางแบบคลัสเตอร์</string>
+   <string name="page_app_layout">ขนาดและเค้าโครงของแอป</string>
+   <string name="page_app_layout_desc">ขนาดแอปต่อรถยนต์ รูปแบบแท็บเล็ต</string>
+   <string name="app_size">ขนาดแอป</string>
+   <string name="app_size_title_car">ขนาดแอป (%1$s)</string>
+   <string name="app_size_note">ขนาดของแอปทั่วไปบนรถคันนี้ (ค่าเริ่มต้นคืออัตโนมัติ) ค่าที่ต่ำลงจะทำให้องค์ประกอบบนหน้าจอเล็กลง ส่วนค่าที่สูงขึ้นจะทำให้ใหญ่ขึ้น หากแอปเดียวกันยังเปิดอยู่บนโทรศัพท์ Android อาจยังใช้ความหนาแน่นหน้าจอของโทรศัพท์ และบางแอปอาจต้องเปิดใหม่จึงจะปรับขนาด</string>
+   <string name="map_size_title">ขนาดแผนที่</string>
+   <string name="map_size_title_car">ขนาดแผนที่ (%1$s)</string>
+   <string name="map_size_no_car">หลังจากที่รถยนต์เชื่อมต่อแล้ว จะสามารถตั้งค่าขนาดของแอปแผนที่แต่ละแอปสำหรับรถคันนั้นได้</string>
+   <string name="aa_help_hint">ปิด Android Auto ไร้สายของโทรศัพท์ก่อน</string>
+   <string name="aa_help_title">ก่อนใช้งาน Android Auto</string>
+   <string name="aa_help_body">รถยนต์เชื่อมต่อ Android Auto แบบไร้สายจากโทรศัพท์ได้ครั้งละหนึ่งเครื่อง และมักเลือกรับ Android Auto จากโทรศัพท์ก่อน ปิด Android Auto แบบไร้สายขณะใช้ DroidCar:\n\n1 เปิดการตั้งค่า Android Auto (ปุ่มด้านล่าง หรือค้นหา Android Auto ในการตั้งค่าโทรศัพท์)\n2 เลื่อนลงแล้วแตะหมายเลขเวอร์ชันประมาณ 10 ครั้ง จากนั้นอนุญาตตัวเลือกสำหรับนักพัฒนา\n3 แตะ ⋮ มุมขวาบน → การตั้งค่าสำหรับนักพัฒนา\n4 ปิด Android Auto แบบไร้สาย\n5 เลือก “อัตโนมัติ” ที่นี่ แล้วแตะเชื่อมต่อ\n\nเปิดกลับเมื่อจะใช้ Android Auto ของ Google การเชื่อมต่อ Android Auto ผ่าน USB ยังใช้ได้ตามปกติ</string>
+   <string name="aa_help_open">เปิดการตั้งค่า Android Auto</string>
+   <string name="aa_help_ok">เข้าใจแล้ว</string>
+   <string name="update_check_title">ตรวจสอบการอัปเดต</string>
+   <string name="update_auto_title">ตรวจสอบการอัปเดตโดยอัตโนมัติ</string>
+   <string name="update_auto_note">ตรวจสอบว่าแอปเปิดเมื่อใดและแจ้งให้คุณทราบเกี่ยวกับเวอร์ชันใหม่</string>
+   <string name="update_checking">กำลังตรวจสอบการอัปเดต...</string>
+   <string name="update_check_failed">ไม่สามารถตรวจสอบการอัปเดตได้ ตรวจสอบเครือข่ายแล้วลองอีกครั้ง</string>
+   <string name="update_none">คุณมีเวอร์ชันล่าสุด</string>
+   <string name="update_title">เวอร์ชันใหม่ %1$s</string>
+   <string name="update_current">ติดตั้งแล้ว: %1$s มีอะไรเปลี่ยนแปลงบ้าง:</string>
+   <string name="update_install">ติดตั้ง</string>
+   <string name="update_not_today">ไม่ใช่วันนี้</string>
+   <string name="update_ignore">ละเว้นเวอร์ชันนี้</string>
+   <string name="update_disconnect_first">ยกเลิกการเชื่อมต่อจากรถยนต์ก่อน: การยืนยันการติดตั้งจะเปิดขึ้นบนหน้าจอรถยนต์</string>
+   <string name="update_allow_title">อนุญาตให้ DroidCar ติดตั้งการอัปเดต</string>
+   <string name="update_allow_body">Android ต้องได้รับอนุญาตจากคุณสำหรับ DroidCar จึงจะติดตั้งแอปได้ เปิด \"อนุญาตจากแหล่งที่มานี้\" ในหน้าจอถัดไป แล้วกลับมาแตะติดตั้งอีกครั้ง</string>
+   <string name="update_allow_open">เปิดการตั้งค่า</string>
+   <string name="update_downloading_title">กำลังดาวน์โหลด %1$s</string>
+   <string name="update_downloading_body">การยืนยันการติดตั้งระบบจะปรากฏขึ้นเมื่อการดาวน์โหลดเสร็จสิ้น</string>
+   <string name="update_cancel">ยกเลิก</string>
+   <string name="update_failed_verify">ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบและถูกลบไปแล้ว ลองอีกครั้งในภายหลัง</string>
+   <string name="update_failed_download">การดาวน์โหลดล้มเหลว ตรวจสอบเครือข่ายแล้วลองอีกครั้ง</string>
+   <string name="update_failed_signature">ไม่สามารถอัปเดต: สำเนาที่ติดตั้งมีลายเซ็นที่แตกต่างกัน และต้องถอนการติดตั้งก่อน</string>
+   <string name="update_failed_install">ติดตั้งไม่เสร็จ</string>
+   <string name="alert_duration">เวลาแจ้งเตือนการนำทาง</string>
+   <string name="alert_duration_app">ตามที่แอพตัดสินใจ</string>
+   <string name="alert_duration_never">จนกระทั่งปิด</string>
+   <string name="alert_duration_seconds">%1$d ส</string>
+   <string name="alert_duration_note">การ์ดแจ้งเตือนบน UI ของรถยนต์ (เช่น อันตรายข้างหน้าของ Waze) จะอยู่นานเท่าใดก่อนที่จะปิดเอง</string>
+   <string name="dock_status_title">ไอคอนนาฬิกาและสถานะ</string>
+   <string name="dock_show_clock">แสดงนาฬิกา</string>
+   <string name="dock_clock_size">ขนาดนาฬิกา</string>
+   <string name="dock_show_signal">แสดงสัญญาณ</string>
+   <string name="dock_show_battery">แสดงแบตเตอรี่</string>
+   <string name="dock_icon_size">ขนาดไอคอนสถานะ</string>
+   <string name="dock_status_top">สูงสุด</string>
+   <string name="dock_status_bottom">ด้านล่าง</string>
+   <string name="dock_status_left">ซ้าย</string>
+   <string name="dock_status_right">ขวา</string>
+   <string name="dock_show_wifi">แสดง Wi-Fi</string>
+   <string name="dock_floating">ท่าเรือลอยน้ำ</string>
+   <string name="dock_floating_note">แผง Dock ทรงมนที่เว้นระยะจากขอบจอ คล้าย Dock ใน CarPlay</string>
+   <string name="dock_side_title">ท่าเรือด้านข้าง</string>
+   <string name="dock_bar_title">ท่าเรือด้านล่าง</string>
+   <string name="dock_clock_place">ตำแหน่งนาฬิกา</string>
+   <string name="dock_icons_place">ตำแหน่งไอคอนสถานะ</string>
+</resources>
