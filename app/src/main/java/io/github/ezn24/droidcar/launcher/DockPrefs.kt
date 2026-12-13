@@ -17,7 +17,8 @@ object DockPrefs {
     private const val KEY_WIDTH = "dockWidthPercent"
 
     /** Default scrim strength (%). */
-    const val DEFAULT_SCRIM = 20
+    // Softer translucent glass closer to HyperCar's light dashboard while preserving contrast.
+    const val DEFAULT_SCRIM = 12
 
     /**
      * Bar width scale (50-100, step 5; default 100). Thickness pixels and the dock display density are **multiplied together** -
@@ -52,7 +53,8 @@ object DockPrefs {
     }
 
     /** Default blur strength (%). */
-    const val DEFAULT_BLUR = 40
+    // A lighter blur lets the map/wallpaper remain legible through the glass dock.
+    const val DEFAULT_BLUR = 55
 
     private val listeners = java.util.concurrent.CopyOnWriteArraySet<() -> Unit>()
 
@@ -93,7 +95,8 @@ object DockPrefs {
     ) = putAndNotify(context) { putBoolean(KEY_SHOW_WIFI, show) }
 
     /** Floating dock: a rounded panel inside the strip like CarPlay's iOS 26 dock (off = the full strip). */
-    fun floating(context: Context): Boolean = prefs(context).getBoolean(KEY_FLOATING, false)
+    // New installs default to the HyperCar-like floating glass dock; saved user choice always wins.
+    fun floating(context: Context): Boolean = prefs(context).getBoolean(KEY_FLOATING, true)
 
     fun setFloating(
         context: Context,

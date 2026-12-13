@@ -73,8 +73,8 @@ class DisplayPanelFragment : SettingsPanelFragment() {
         // ---- General ----
         Ios.header(page, getString(R.string.sp_sec_general))
         val general = Ios.group(page)
-        val languageTags = listOf("", "zh-Hant", "zh-Hans", "en")
-        val languageNames = arrayOf(getString(R.string.follow_system), "繁體中文", "简体中文", "English")
+        val languageTags = listOf("", "zh-Hant", "zh-Hans", "en", "th")
+        val languageNames = arrayOf(getString(R.string.follow_system), "繁體中文", "简体中文", "English", "ไทย")
         val currentLanguage =
             languageTags
                 .indexOf(

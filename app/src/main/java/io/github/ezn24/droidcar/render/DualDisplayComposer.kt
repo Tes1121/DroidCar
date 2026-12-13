@@ -24,8 +24,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * so changing one place silently misaligned them (touch area / card layout / draw rectangle disagreed; converged in
  * the code-smell review, P1).
  */
-// CarPlay keeps its dashboard tight against the dock, the screen edge and between cards (user request 2026-12-10; was 16)
-val CARD_MARGIN_PX: Int get() = (10f * DashMetrics.scale).toInt().coerceAtLeast(4)
+// HyperCar-inspired dashboard breathing room; geometry is shared with the touch hit area and virtual display sizing.
+val CARD_MARGIN_PX: Int get() = (14f * DashMetrics.scale).toInt().coerceAtLeast(5)
 
 /**
  * Dashboard layout scale (2026-11-17: all stream-pixel constants used to be hard-coded for 1920x720, so at other resolutions
@@ -328,7 +328,7 @@ class DualDisplayComposer(
         private const val MAX_REGION_PIXELS = 300_000L
 
         /** Corner radius of the map card and media pane in stream pixels (also the knob focus ring's inner radius). */
-        internal val TILE_CORNER_RADIUS: Float get() = 24f * DashMetrics.scale
+        internal val TILE_CORNER_RADIUS: Float get() = 32f * DashMetrics.scale
 
         /** Identity texture matrix for the 2D texture program (the Bitmap vertices are already laid out for the target orientation). */
         private val IDENTITY_ST =

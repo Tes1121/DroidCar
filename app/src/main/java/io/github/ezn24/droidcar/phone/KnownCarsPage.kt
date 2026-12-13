@@ -51,6 +51,10 @@ internal fun KnownCarsPage(onBack: () -> Unit) {
             item { SectionTitle(stringResource(R.string.known_cars_empty)) }
         }
         item { SectionTitle(stringResource(R.string.known_cars_note)) }
+        for (car in cars) {
+            item { SectionTitle(stringResource(R.string.app_size_title_car, car.name)) }
+            item { AppSizeForCar(car) }
+        }
         for (protocol in ConnectProtocol.entries) {
             val group = cars.filter { it.protocol == protocol }
             if (group.isEmpty()) continue
@@ -95,6 +99,31 @@ internal fun KnownCarsPage(onBack: () -> Unit) {
                 }, danger = true)
             },
         )
+    }
+}
+
+/** Density scale for ordinary projected apps; changing it keeps pixel bounds and touch coordinates unchanged. */
+@Composable
+private fun AppSizeForCar(car: KnownCars.Car) {
+    val context = LocalContext.current.applicationContext
+    var value by remember(car.key) { mutableStateOf(KnownCars.appScale(context, car.key)) }
+    androidx.compose.foundation.layout.Column {
+        io.github.ezn24.droidcar.phone.ui.SettingsSliderItem(
+            title = stringResource(R.string.app_size),
+            value = value ?: 1f,
+            range = 0.8f..1.5f,
+            steps = 13,
+            valueText = value?.let { "${(it * 100).toInt()}%" } ?: stringResource(R.string.car_ui_scale_auto),
+            subtitle = stringResource(R.string.app_size_note),
+            onChange = { value = kotlin.math.round(it * 20f) / 20f },
+            onFinished = { KnownCars.setAppScale(context, car.key, value?.takeIf { it != 1f }) },
+        )
+        if (value != null) {
+            DialogButton(stringResource(R.string.car_ui_scale_reset), {
+                value = null
+                KnownCars.setAppScale(context, car.key, null)
+            })
+        }
     }
 }
 
