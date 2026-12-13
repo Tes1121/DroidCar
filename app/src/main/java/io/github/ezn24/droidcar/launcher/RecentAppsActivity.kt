@@ -117,7 +117,7 @@ class RecentAppsActivity : AppCompatActivity() {
         column =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dockInset + dp(16), dp(10), dp(16), dp(8))
+                if (VirtualLauncher.dockOnRight) setPadding(dp(16), dp(10), dockInset + dp(16), dp(8)) else setPadding(dockInset + dp(16), dp(10), dp(16), dp(8))
             }
         column.addView(buildHeader(), LinearLayout.LayoutParams(-1, dp(52)))
         status =

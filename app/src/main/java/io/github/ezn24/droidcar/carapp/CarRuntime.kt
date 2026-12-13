@@ -32,7 +32,10 @@ class CarRuntime(
 
     /** The car state the templates read. */
     class Ui {
-        /** Driving restrictions (shorter lists, no typing). A CarPlay head unit does not report it: off. */
+        /**
+         * Driving restrictions (shorter lists, no typing). The head unit does not report it, so it
+         * follows the phone GPS speed (safety.DrivingState, guide phase 1); see startDrivingWatch.
+         */
         var drivingRestricted by mutableStateOf(false)
 
         /** Night colours. DroidCar's car side is dark. */
@@ -51,6 +54,18 @@ class CarRuntime(
 
     /** The car display takes touch (head-unit touch is injected into it). */
     val touchscreen: Boolean = true
+
+    private val drivingListener: (Boolean) -> Unit = { ui.drivingRestricted = it && io.github.ezn24.droidcar.launcher.settings.DisplayPrefs.drivingRestrictions(context) }
+
+    /** Feeds GPS driving state into [Ui.drivingRestricted]; pair with [stopDrivingWatch]. */
+    fun startDrivingWatch() {
+        ui.drivingRestricted = io.github.ezn24.droidcar.safety.DrivingState.restrictionsActive(context)
+        io.github.ezn24.droidcar.safety.DrivingState.addListener(drivingListener)
+    }
+
+    fun stopDrivingWatch() {
+        io.github.ezn24.droidcar.safety.DrivingState.removeListener(drivingListener)
+    }
 
     override val driving: Boolean get() = ui.drivingRestricted
     override val night: Boolean get() = ui.night

@@ -540,7 +540,7 @@ class GridActivity : AppCompatActivity() {
         val panel = dashboardView ?: return
         val scale = VirtualLauncher.gridScale()
         val pane = VirtualLauncher.mediaPaneBounds()
-        val appLeft = if (VirtualLauncher.dockAtBottom) 0 else VirtualLauncher.dockWidthPx
+        val appLeft = if (VirtualLauncher.dockAtBottom || VirtualLauncher.dockOnRight) 0 else VirtualLauncher.dockWidthPx
         panel.layoutParams =
             android.widget.FrameLayout
                 .LayoutParams(
@@ -605,7 +605,10 @@ class GridActivity : AppCompatActivity() {
         if (VirtualLauncher.hiFullWidth && display?.displayId == VirtualLauncher.appHiDisplayId) {
             findViewById<android.view.ViewGroup>(android.R.id.content)?.addView(
                 SlideMarkerView(this).also { slideMarker = it },
-                android.widget.FrameLayout.LayoutParams(SlideMarkerView.SIZE_PX, SlideMarkerView.SIZE_PX),
+                android.widget.FrameLayout.LayoutParams(SlideMarkerView.SIZE_PX, SlideMarkerView.SIZE_PX).apply {
+                    // Under the dock on whichever side it sits, so the stamp stays hidden
+                    if (VirtualLauncher.dockOnRight) gravity = android.view.Gravity.END
+                },
             )
             VirtualLauncher.slideMarkerActive = true
         }
@@ -650,7 +653,11 @@ class GridActivity : AppCompatActivity() {
                                     // Landscape head unit: dock on the left, desktop slice = right part of the canvas
                                     // Full-width desktop display (it spans the dock strip): the canvas starts at its own x = 0
                                     leftMargin =
-                                        if (VirtualLauncher.gridContentInsetPx() > 0) 0 else -(VirtualLauncher.dockWidthPx * scale).toInt()
+                                        if (VirtualLauncher.gridContentInsetPx() > 0 || VirtualLauncher.dockOnRight) {
+                                            0
+                                        } else {
+                                            -(VirtualLauncher.dockWidthPx * scale).toInt()
+                                        }
                                     topMargin = 0
                                 }
                             }
@@ -689,8 +696,9 @@ class GridActivity : AppCompatActivity() {
         // while paging the icons and the music card slide under it. Dots and spinner stay centred on the app area.
         val dockInset = VirtualLauncher.gridContentInsetPx()
         if (dockInset > 0) {
-            dotsRow?.translationX = dockInset / 2f
-            findViewById<View>(R.id.gridLoading)?.translationX = dockInset / 2f
+            val shift = if (VirtualLauncher.dockOnRight) -dockInset / 2f else dockInset / 2f
+            dotsRow?.translationX = shift
+            findViewById<View>(R.id.gridLoading)?.translationX = shift
         }
         pager?.registerOnPageChangeCallback(
             object : ViewPager2.OnPageChangeCallback() {
@@ -993,7 +1001,11 @@ class GridActivity : AppCompatActivity() {
                         ViewGroup.LayoutParams.MATCH_PARENT,
                     )
                 // Card margins stay relative to the app area: the dock strip is the page's own padding
-                container.setPadding(VirtualLauncher.gridContentInsetPx(), 0, 0, 0)
+                if (VirtualLauncher.dockOnRight) {
+                    container.setPadding(0, 0, VirtualLauncher.gridContentInsetPx(), 0)
+                } else {
+                    container.setPadding(VirtualLauncher.gridContentInsetPx(), 0, 0, 0)
+                }
                 val layout = if (VirtualLauncher.splitVertical) R.layout.view_dashboard_portrait else R.layout.view_dashboard
                 val panel = layoutInflater.inflate(layout, container, false)
                 container.addView(panel)
@@ -1001,9 +1013,9 @@ class GridActivity : AppCompatActivity() {
             } else {
                 val grid = layoutInflater.inflate(R.layout.item_grid_page, parent, false) as GridLayout
                 grid.setPadding(
-                    grid.paddingLeft + VirtualLauncher.gridContentInsetPx(),
+                    grid.paddingLeft + if (VirtualLauncher.dockOnRight) 0 else VirtualLauncher.gridContentInsetPx(),
                     grid.paddingTop,
-                    grid.paddingRight,
+                    grid.paddingRight + if (VirtualLauncher.dockOnRight) VirtualLauncher.gridContentInsetPx() else 0,
                     grid.paddingBottom,
                 )
                 grid.columnCount = COLUMNS
@@ -1041,6 +1053,10 @@ class GridActivity : AppCompatActivity() {
                         if (VirtualLauncher.dockAtBottom) {
                             leftMargin = cardMargin
                             rightMargin = cardMargin
+                            topMargin = cardMargin
+                            bottomMargin = cardMargin
+                        } else if (VirtualLauncher.dockOnRight) {
+                            leftMargin = cardMargin
                             topMargin = cardMargin
                             bottomMargin = cardMargin
                         } else {

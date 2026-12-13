@@ -358,7 +358,11 @@ object KnobFocus {
         DockActivity.current?.focusViews()?.forEachIndexed { index, view ->
             rectOf(view)?.let { r ->
                 val rect =
-                    if (launcher.dockAtBottom) RectF(r.left, r.top + launcher.appHeightPx, r.right, r.bottom + launcher.appHeightPx) else r
+                    when {
+                        launcher.dockAtBottom -> RectF(r.left, r.top + launcher.appHeightPx, r.right, r.bottom + launcher.appHeightPx)
+                        launcher.dockOnRight -> RectF(r.left + launcher.streamWidthPx - launcher.dockWidthPx, r.top, r.right + launcher.streamWidthPx - launcher.dockWidthPx, r.bottom)
+                        else -> r
+                    }
                 list += Target(rect, Kind.DOCK, "dock$index", view)
             }
         }

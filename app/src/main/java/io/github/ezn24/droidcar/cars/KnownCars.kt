@@ -44,6 +44,8 @@ object KnownCars {
     internal val PER_CAR_KEYS =
         listOf(
             "dashboardLayout",
+            "dashboard_split_percent",
+            "dock_side",
             "display_scale_percent",
             "display_fps",
             "hevc",

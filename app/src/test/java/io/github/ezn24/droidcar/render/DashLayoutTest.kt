@@ -55,8 +55,8 @@ class DashLayoutTest {
         assertEquals(DashLayout.PORTRAIT, layout)
         val dock = (VirtualLauncher.DOCK_WIDTH_DP * (420f * width / 540f) / 160f * VirtualLauncher.BOTTOM_DOCK_FACTOR).toInt()
         val appH = height - dock
-        val fraction = VirtualLauncher.dashSplitFractionFor(appH, width, portrait = true)
-        assertTrue(fraction in 0.74f..0.77f)
+        val fraction = VirtualLauncher.DASH_SPLIT_DEFAULT_FRACTION
+        assertEquals(0.75f, fraction, 0f)
         val split = VirtualLauncher.dashSplitGeom(appH, fraction).splitCenter
         for (swapped in listOf(false, true)) {
             val media = mediaPaneBounds(width, appH, 0, split, portrait = true, swapped = swapped)
@@ -74,12 +74,53 @@ class DashLayoutTest {
     fun dockBottomLandscapeSideBySide() {
         DashMetrics.configure(800, 480)
         val appH = 480 - 80
-        val f = VirtualLauncher.dashSplitFractionFor(800, appH, portrait = false)
+        val f = VirtualLauncher.DASH_SPLIT_DEFAULT_FRACTION
         val geom = VirtualLauncher.dashSplitGeom(800, f)
         val media = mediaPaneBounds(800, appH, 0, geom.splitCenter, portrait = false)
         val map = mapPaneBounds(800, appH, 0, geom.splitCenter, portrait = false, swapped = false)
         assertEquals(CARD_MARGIN_PX.toFloat(), map.left, 0f)
         assertTrue(map.right < media.left)
         assertEquals(appH - CARD_MARGIN_PX.toFloat(), media.bottom, 0f)
+    }
+
+    /** Right-hand drive: side dock on the right on wide and narrow side-by-side; bottom/portrait unaffected. */
+    @Test
+    fun dockOnRightResolution() {
+        assertEquals(DashLayout.SIDE_BY_SIDE_RIGHT, DashLayout.resolve(DashLayout.PREF_DOCK_BOTTOM, 1920, 720, dockOnRight = true))
+        assertEquals(DashLayout.SIDE_BY_SIDE_RIGHT, DashLayout.resolve(DashLayout.PREF_SIDE, 1280, 720, dockOnRight = true))
+        assertEquals(DashLayout.DOCK_BOTTOM, DashLayout.resolve(DashLayout.PREF_DOCK_BOTTOM, 1280, 720, dockOnRight = true))
+        assertEquals(DashLayout.PORTRAIT, DashLayout.resolve(DashLayout.PREF_SIDE, 720, 1280, dockOnRight = true))
+        assertTrue(DashLayout.SIDE_BY_SIDE_RIGHT.dockOnRight && !DashLayout.SIDE_BY_SIDE_RIGHT.dockAtBottom)
+    }
+
+    /** Right dock geometry: panes partition the app area left of the dock, never under it. */
+    @Test
+    fun rightDockPaneGeometry() {
+        DashMetrics.configure(1920, 720)
+        val dockW = 168
+        val appW = 1920 - dockW
+        val geom = VirtualLauncher.dashSplitGeom(appW, 0.75f)
+        for (swapped in listOf(false, true)) {
+            val media = mediaPaneBounds(1920, 720, dockW, geom.splitCenter, portrait = false, swapped = swapped, dockOnRight = true)
+            val map = mapPaneBounds(1920, 720, dockW, geom.splitCenter, portrait = false, swapped = swapped, dockOnRight = true)
+            assertEquals(CARD_MARGIN_PX.toFloat(), minOf(map.left, media.left), 0f)
+            assertEquals(appW - CARD_MARGIN_PX.toFloat(), maxOf(map.right, media.right), 0f)
+            assertTrue(map.right <= media.left || media.right <= map.left)
+            assertTrue(map.width > media.width)
+        }
+        assertEquals(0, appAreaLeft(dockW, dockOnRight = true))
+        assertEquals(appW, appAreaRight(1920, dockW, dockOnRight = true))
+        assertEquals(dockW, appAreaLeft(dockW, dockOnRight = false))
+        assertEquals(1920, appAreaRight(1920, dockW, dockOnRight = false))
+    }
+
+    @Test
+    fun dockSideDefaultFollowsLocale() {
+        val prefs = io.github.ezn24.droidcar.launcher.settings.DisplayPrefs
+        assertTrue(prefs.resolveDockOnRight(null, "th", "TH"))
+        assertTrue(prefs.resolveDockOnRight(null, "en", "TH"))
+        assertTrue(!prefs.resolveDockOnRight(null, "en", "US"))
+        assertTrue(prefs.resolveDockOnRight("right", "en", "US"))
+        assertTrue(!prefs.resolveDockOnRight("left", "th", "TH"))
     }
 }

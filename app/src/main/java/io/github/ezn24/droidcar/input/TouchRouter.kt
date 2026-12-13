@@ -70,7 +70,12 @@ object TouchRouter {
     private fun inDockArea(
         px: Int,
         py: Int,
-    ): Boolean = if (VirtualLauncher.dockAtBottom) py >= VirtualLauncher.appHeightPx else px < VirtualLauncher.dockWidthPx
+    ): Boolean =
+        when {
+            VirtualLauncher.dockAtBottom -> py >= VirtualLauncher.appHeightPx
+            VirtualLauncher.dockOnRight -> px >= VirtualLauncher.streamWidthPx - VirtualLauncher.dockWidthPx
+            else -> px < VirtualLauncher.dockWidthPx
+        }
 
     private val dashboardSwipe = DashboardSwipeGesture()
     private val touchReleases = TouchReleaseTracker()
@@ -226,6 +231,11 @@ object TouchRouter {
         ) {
             return
         }
+        if (io.github.ezn24.droidcar.dashboard.GlanceStripController
+                .onContact(contact.down, px.toFloat(), py.toFloat())
+        ) {
+            return
+        }
         val launcher = VirtualLauncher
         // The split map card is directly operable (2026-11-15 user request, no more tap-to-fullscreen): gestures
         // pressed inside the map card
@@ -241,7 +251,7 @@ object TouchRouter {
                 !launcher.mapFullscreen &&
                 !launcher.isLayoutTransitioning() &&
                 splitMapPane?.contains(px.toFloat(), py.toFloat()) != true &&
-                (if (launcher.dockAtBottom) py < launcher.appHeightPx else px >= launcher.dockWidthPx)
+                !inDockArea(px, py)
         val gesture =
             dashboardSwipe.update(
                 contact.slot,
@@ -466,14 +476,14 @@ object TouchRouter {
                 localY = if (inDock) py - appH else (py * scale).toInt()
             }
         } else {
-            inDock = px < dockW
+            inDock = inDockArea(px, py)
             if (!inDock &&
                 !launcher.assistCoversDashboard &&
                 launcher.mapDisplayId >= 0 &&
                 launcher.mapFullscreen &&
                 launcher.tileSlideFraction <= 0.01f
             ) {
-                val tileX = px - dockW
+                val tileX = px - if (launcher.dockOnRight) 0 else dockW
                 val tileVisibleW = if (launcher.mapFullscreen) Int.MAX_VALUE else launcher.mapTileWidth
                 if (tileX in 0 until tileVisibleW) {
                     inDock = false
@@ -490,7 +500,12 @@ object TouchRouter {
                 targetDisplay = if (inDock) launcher.dockDisplayId else launcher.activeAppDisplayId()
                 val scale = if (inDock) 1f else launcher.activeAppScale().coerceAtLeast(1f)
                 scaleOut = scale
-                localX = if (inDock) px else ((px - launcher.displayOriginX(targetDisplay)) * scale).toInt()
+                localX =
+                    if (inDock) {
+                        px - if (launcher.dockOnRight) launcher.streamWidthPx - dockW else 0
+                    } else {
+                        ((px - launcher.displayOriginX(targetDisplay)) * scale).toInt()
+                    }
                 localY = (py * scale).toInt()
             }
         }
@@ -530,7 +545,7 @@ object TouchRouter {
         if (!inDock && (assistLayer || (pressed && pressedDisplay == launcher.assistDisplayId)) && launcher.assistDisplayId >= 0) {
             targetDisplay = launcher.assistDisplayId
             scaleOut = 1f
-            localX = (if (launcher.dockAtBottom) px else px - dockW).coerceIn(0, launcher.appAreaWidth - 1)
+            localX = (if (launcher.dockAtBottom || launcher.dockOnRight) px else px - dockW).coerceIn(0, launcher.appAreaWidth - 1)
             localY = py.coerceIn(0, launcher.appAreaHeight - 1)
         }
         if (targetDisplay < 0) {

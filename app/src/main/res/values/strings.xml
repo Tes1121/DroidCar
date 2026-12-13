@@ -118,7 +118,9 @@
     <string name="choose_other_map" formatted="false">选择其他已安装应用…</string>
     <string name="language" formatted="false">语言</string>
     <string name="follow_system" formatted="false">跟随系统</string>
-    <string name="dashboard_layout_note" formatted="false">地图与媒体保持 3:1 分屏比例。</string>
+    <string name="dashboard_layout_note" formatted="false">地图与媒体默认保持 3:1 分屏比例，可用上方滑杆调整。</string>
+    <string name="dashboard_split">地图分屏比例</string>
+    <string name="dashboard_split_note">地图占仪表盘分屏的比例（默认 75%，即 3:1），按车保存。连接中松开滑杆后立即重排车机画面（除地图外开着的 App 会关闭）。</string>
     <string name="screen_001" formatted="false">蓝牙 iAP2 握手 → 加入车机热点 → 建立 CarPlay 会话</string>
     <string name="screen_002" formatted="false">壁纸已更新</string>
     <string name="screen_003" formatted="false">保存失败</string>
@@ -761,4 +763,31 @@
     <string name="dock_bar_title">底部 Dock</string>
     <string name="dock_clock_place">时钟位置</string>
     <string name="dock_icons_place">状态图标位置</string>
+    <string name="parked_gate_title">停车后可用</string>
+    <string name="parked_gate_body">行驶中不打开视频、游戏、社交和聊天应用。</string>
+    <string name="glance_call_ringing">来电</string>
+    <string name="glance_call_active">通话中</string>
+    <string name="glance_eta">预计 %1$s 到达</string>
+    <string name="glance_ready">准备就绪</string>
+    <string name="glance_navigating">导航中</string>
+    <string name="voice_listening">正在聆听…</string>
+    <string name="voice_active">语音助手工作中</string>
+    <string name="voice_hint">说出你的需求，或点按屏幕取消。</string>
+    <string name="dock_side">侧边 Dock 位置</string>
+    <string name="dock_side_left">左侧</string>
+    <string name="dock_side_right">右侧（右舵）</string>
+    <string name="dock_side_note">按车保存；仅影响侧边 Dock，底部 Dock 不受影响。泰语默认右侧。</string>
+    <string name="driving_restrictions">行驶限制</string>
+    <string name="driving_restrictions_note">根据手机 GPS 车速：行驶中不打开视频、游戏、社交和聊天应用。需要定位权限；没有权限时不生效。</string>
+    <string name="redact_notif_driving">行驶中隐藏消息内容</string>
+    <string name="notif_policy_driving">行驶中只显示驾驶相关通知</string>
+    <string name="glance_strip">仪表盘速览条</string>
+    <string name="glance_strip_note">时钟和日期，以及通话、导航或正在播放的内容。点按一次打开对应界面。</string>
+    <string name="ev_charging">查找充电站</string>
+    <string name="ev_charging_note">在地图应用中搜索附近的电动车充电站。</string>
+    <string name="destination_sharing">分享目的地（实验）</string>
+    <string name="destination_sharing_note">把导航目的地名称发给车机（路线指引）。默认关闭。</string>
+    <string name="audio_ducking">通话和语音时降低音乐音量</string>
+    <string name="voice_control_screen">语音助手状态屏</string>
+    <string name="carplay_guide_section">驾驶安全与速览</string>
 </resources>

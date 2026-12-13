@@ -35,7 +35,11 @@ object AssistOverlayController {
     /** The state below is read and written only on [thread]. */
     private var polling = false
     private var misses = 0
+    @Volatile
     private var micActive = false
+
+    /** Assistant is listening right now (AppOps mic watch); drives the voice screen and audio ducking. */
+    fun isMicActive(): Boolean = micActive
     private var watchState = ""
 
     /** Car display the overlay is currently on (-1 = not on the car). */

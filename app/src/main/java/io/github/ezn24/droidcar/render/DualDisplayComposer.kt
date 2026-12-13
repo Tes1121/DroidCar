@@ -77,13 +77,15 @@ object DockPanel {
         stripH: Int,
         atBottom: Boolean,
         k: Float,
+        onRight: Boolean = false,
     ): android.graphics.RectF {
         val m = CARD_MARGIN_PX.toFloat() * k
         val inner = 0f
-        return if (atBottom) {
-            android.graphics.RectF(m, inner, stripW - m, stripH - m)
-        } else {
-            android.graphics.RectF(m, m, stripW - inner, stripH - m)
+        return when {
+            atBottom -> android.graphics.RectF(m, inner, stripW - m, stripH - m)
+            // Right dock: flush with the app area on its left, margin to the screen edge on its right
+            onRight -> android.graphics.RectF(inner, m, stripW - m, stripH - m)
+            else -> android.graphics.RectF(m, m, stripW - inner, stripH - m)
         }
     }
 
@@ -148,6 +150,8 @@ class DualDisplayComposer(
     private val dockAtBottom: Boolean = false,
     /** Map on top, media below (portrait head unit / music strip); defaults to following the dock position (old behavior). */
     private val splitVertical: Boolean = dockAtBottom,
+    /** Side dock on the right (right-hand-drive cars); the app area then starts at x = 0. */
+    private val dockOnRight: Boolean = false,
 ) {
     /**
      * Dashboard <-> desktop slide progress (0 = tile in place, 1 = fully slid out to the left), driven by GridActivity
@@ -524,6 +528,15 @@ class DualDisplayComposer(
             wake()
         }
 
+    /** Glanceable widget / live-activity strip (dashboard.GlanceStripController): above cards, below banners and dock. */
+    @Volatile
+    var glanceCard: OverlayCard? = null
+        set(value) {
+            field = value
+            overlayDirty = true
+            wake()
+        }
+
     /** Assistive dot ([io.github.ezn24.droidcar.launcher.AssistiveDot]): its own texture slot, drawn on the top layer. */
     @Volatile
     var assistiveDot: OverlayCard? = null
@@ -703,6 +716,7 @@ class DualDisplayComposer(
     private val pageDotsSlot = OverlaySlot()
     private val assistiveDotSlot = OverlaySlot()
     private val focusRingSlot = OverlaySlot()
+    private val glanceSlot = OverlaySlot()
 
     /** Supersampled input (created on the GL thread; safe to read from other threads after start() returns). */
     @Volatile
@@ -1683,7 +1697,7 @@ class DualDisplayComposer(
             ensureTargets(stampTarget, 1, 1)
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, stampTarget.fbo[0])
             // The desktop drawn over the whole output with the output's top-left texel landing on this 1x1 target
-            GLES20.glViewport(0, -(outHeight - 1), outWidth, outHeight)
+            GLES20.glViewport(if (dockOnRight) -(outWidth - 1) else 0, -(outHeight - 1), outWidth, outHeight)
             GLES20.glDisable(GLES20.GL_BLEND)
             GLES20.glUseProgram(program)
             GLES20.glUniform1i(uTexture, 0)
@@ -1829,7 +1843,8 @@ class DualDisplayComposer(
                     }
                 )
                     ?: slideFractionAt(activeInput?.surfaceTexture?.timestamp ?: 0L)
-            val appLeft = if (dockAtBottom) 0f else dockW.toFloat()
+            val appLeft = if (dockAtBottom || dockOnRight) 0f else dockW.toFloat()
+            val appRight = if (dockOnRight && !dockAtBottom) (outWidth - dockW).toFloat() else outWidth.toFloat()
             val appBottom = if (dockAtBottom) dockH.toFloat() else 0f
             val transition = appTransition?.takeIf { it.running(nowMs) }
             if (transition == null) appTransition = null
@@ -1851,9 +1866,9 @@ class DualDisplayComposer(
                 val icon =
                     // No icon (opened from the dock, closed to the dashboard): CarPlay cross-fades there, so only a slight scale
                     tr.spec.rect ?: run {
-                        val w = (outWidth - left) * 0.93f
+                        val w = (appRight - left) * 0.93f
                         val h = (areaBottom - areaTop) * 0.93f
-                        val cx = (left + outWidth) / 2f
+                        val cx = (left + appRight) / 2f
                         val cy = (areaTop + areaBottom) / 2f
                         android.graphics.RectF(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f)
                     }
@@ -1863,7 +1878,7 @@ class DualDisplayComposer(
                     b: Float,
                 ) = a + (b - a) * p
                 val l = lerp(icon.left, left)
-                val r = lerp(icon.right, outWidth.toFloat())
+                val r = lerp(icon.right, appRight)
                 val t = lerp(icon.top, areaTop)
                 val b = lerp(icon.bottom, areaBottom)
                 val radius =
@@ -1878,15 +1893,17 @@ class DualDisplayComposer(
                     val p = opening.spring.at(nowMs - opening.startMs).coerceAtMost(1f)
                     // The picture the app opens over stays behind it and blurs as the app grows
                     transitionOld?.let { old ->
-                        drawInputUV(old, leftOf(old), outWidth.toFloat(), appBottom, outHeight.toFloat())
-                        drawGlass(transitionBackdrop, appLeft, areaTop, outWidth.toFloat(), areaBottom, 0f, alpha = p * 2.5f)
+                        val oldRight = if (hiFullWidth && old === hi) outWidth.toFloat() else appRight
+                        drawInputUV(old, leftOf(old), oldRight, appBottom, outHeight.toFloat())
+                        drawGlass(transitionBackdrop, appLeft, areaTop, appRight, areaBottom, 0f, alpha = p * 2.5f)
                     }
                     drawTransitionCard(activeInput, opening, p, alpha = (p / 0.3f).coerceAtMost(1f))
                 } else if (activeInput?.hasContent == true) {
                     // The full-width supersampled display starts under the dock
                     val appLeft = if (hiFullWidth && activeInput === hi) 0f else appLeft
+                    val appRight = if (hiFullWidth && activeInput === hi) outWidth.toFloat() else appRight
                     val entry = LayoutMotion.progress(nowMs - appEntryAt)
-                    val inset = (1f - entry) * (outWidth - appLeft) * 0.035f
+                    val inset = (1f - entry) * (appRight - appLeft) * 0.035f
                     val mediaStart = VirtualLauncher.dashSplitPos + DASH_GAP_PX / 2f
                     val originLeft = if (splitVertical) appLeft + CARD_MARGIN_PX else mediaStart
                     val originTop = if (splitVertical) mediaStart else CARD_MARGIN_PX.toFloat()
@@ -1899,7 +1916,7 @@ class DualDisplayComposer(
                         drawInputUV(
                             activeInput,
                             expand(originLeft, appLeft),
-                            expand(outWidth - CARD_MARGIN_PX.toFloat(), outWidth.toFloat()),
+                            expand(appRight - CARD_MARGIN_PX.toFloat(), appRight),
                             expand(appBottom + CARD_MARGIN_PX, appBottom),
                             expand(outHeight - originTop, outHeight.toFloat()),
                             cornerRadius = (1f - entry) * TILE_CORNER_RADIUS,
@@ -1908,7 +1925,7 @@ class DualDisplayComposer(
                         drawInputUV(
                             activeInput,
                             appLeft + inset,
-                            outWidth - inset,
+                            appRight - inset,
                             appBottom + inset,
                             outHeight - inset,
                             cornerRadius = (1f - entry) * TILE_CORNER_RADIUS,
@@ -1919,7 +1936,7 @@ class DualDisplayComposer(
                     val expanded =
                         layoutMotion?.valueAt(nowMs)
                             ?: if (tileLayout == TileLayout.FULLSCREEN) 1f else 0f
-                    val slide = slideFraction * (outWidth - if (hiFullWidth) 0f else appLeft) * (1f - expanded)
+                    val slide = slideFraction * (if (hiFullWidth) outWidth.toFloat() else appRight - appLeft) * (1f - expanded)
                     val mapPane = VirtualLauncher.mapPaneBounds()
                     val splitLeft = mapPane.left - slide
                     val splitRight = mapPane.right - slide
@@ -1932,7 +1949,7 @@ class DualDisplayComposer(
                     drawInputUV(
                         map!!,
                         mix(splitLeft, appLeft),
-                        mix(splitRight, outWidth.toFloat()),
+                        mix(splitRight, appRight),
                         mix(splitBottom, appBottom),
                         mix(outHeight - mapPane.top, outHeight.toFloat()),
                         cornerRadius = TILE_CORNER_RADIUS * (1f - expanded),
@@ -1945,7 +1962,7 @@ class DualDisplayComposer(
                     (VirtualLauncher.dashboardMode || VirtualLauncher.dashboardPageAnimating)
                 ) {
                     val pane = VirtualLauncher.mediaAppBounds()
-                    val slide = slideFraction * (outWidth - if (hiFullWidth) 0f else appLeft)
+                    val slide = slideFraction * (if (hiFullWidth) outWidth.toFloat() else appRight - appLeft)
                     drawInputUV(
                         media,
                         pane.left - slide,
@@ -1961,14 +1978,15 @@ class DualDisplayComposer(
             // to memory and load it back (twice per frame with a banner), which cost the 60 fps the glass build lost
             // (user report 2026-11-26). Rendered here, the frame below is one uninterrupted pass.
             val dockTop = if (dockAtBottom) (outHeight - dockH).toFloat() else 0f
-            val dockRight = if (dockAtBottom) outWidth.toFloat() else dockW.toFloat()
+            val dockLeft = if (dockOnRight && !dockAtBottom) (outWidth - dockW).toFloat() else 0f
+            val dockRight = if (dockAtBottom) outWidth.toFloat() else dockLeft + dockW.toFloat()
             // Dock panel: the whole strip, the floating pill, or on the way between them (DockPanel)
             val floatK = floatK(nowMs)
             val floating = floatK > 0.001f
-            val panel = DockPanel.rect(dockRight.toInt(), (outHeight - dockTop).toInt(), dockAtBottom, floatK)
-            val panelLeft = panel.left
+            val panel = DockPanel.rect((dockRight - dockLeft).toInt(), (outHeight - dockTop).toInt(), dockAtBottom, floatK, dockOnRight)
+            val panelLeft = dockLeft + panel.left
             val panelTop = dockTop + panel.top
-            val panelRight = panel.right
+            val panelRight = dockLeft + panel.right
             val panelBottom = dockTop + panel.bottom
             val panelRadius = DockPanel.radius(panel, floatK)
             val solidDock = dockSolid
@@ -1992,9 +2010,9 @@ class DualDisplayComposer(
             // whole new picture), blurred at quarter resolution, only while the transition runs
             transition?.let { tr ->
                 if (tr.spec.opening) {
-                    transitionOld?.let { renderBackdrop(transitionBackdrop, appLeft, areaTop, outWidth.toFloat(), areaBottom, only = it) }
+                    transitionOld?.let { renderBackdrop(transitionBackdrop, appLeft, areaTop, appRight, areaBottom, only = it) }
                 } else {
-                    renderBackdrop(transitionBackdrop, appLeft, areaTop, outWidth.toFloat(), areaBottom)
+                    renderBackdrop(transitionBackdrop, appLeft, areaTop, appRight, areaBottom)
                 }
             }
             if (dockFloating) preparePixels(dockSolidColor)
@@ -2011,7 +2029,7 @@ class DualDisplayComposer(
             // Closing app: the new picture sharpens (its blurred copy fades) while the app shrinks into its icon and fades
             transition?.takeIf { !it.spec.opening }?.let { tr ->
                 val p = tr.spring.at(nowMs - tr.startMs)
-                drawGlass(transitionBackdrop, appLeft, areaTop, outWidth.toFloat(), areaBottom, 0f, alpha = 1f - p)
+                drawGlass(transitionBackdrop, appLeft, areaTop, appRight, areaBottom, 0f, alpha = 1f - p)
                 transitionOld?.let { old ->
                     val fade = if (tr.spec.rect == null) 1f - p else (1f - p) / 0.45f
                     drawTransitionCard(old, tr, 1f - p, alpha = fade.coerceIn(0f, 1f))
@@ -2025,6 +2043,9 @@ class DualDisplayComposer(
                 }
             }
 
+            syncOverlayTexture(glanceSlot, glanceCard)?.let { strip ->
+                drawOverlay(glanceSlot, strip.left, strip.top, strip.right, strip.bottom, strip.alpha)
+            }
             // Dock popups (mini player, volume) lie under the dock, which covers them while they slide out from behind it
             fun drawOverlayCard() {
                 glassCard?.let { source ->
@@ -2053,7 +2074,7 @@ class DualDisplayComposer(
                     // at one inset (a dock redraw + relayout each frame made the morph stutter, user report 2026-12-10)
                     if (solidDock && floating) {
                         GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
-                        GLES20.glScissor(0, 0, dockRight.toInt(), (outHeight - dockTop).toInt())
+                        GLES20.glScissor(dockLeft.toInt(), 0, (dockRight - dockLeft).toInt(), (outHeight - dockTop).toInt())
                         GLES20.glClearColor(0f, 0f, 0f, 1f)
                         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
                         GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
@@ -2063,7 +2084,7 @@ class DualDisplayComposer(
                     if (!solidDock && floating && (dockAtBottom || !hiFullWidth)) {
                         syncOverlayTexture(backdropSlot, backdropWallpaperCard)?.let {
                             GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
-                            GLES20.glScissor(0, 0, dockRight.toInt(), (outHeight - dockTop).toInt())
+                            GLES20.glScissor(dockLeft.toInt(), 0, (dockRight - dockLeft).toInt(), (outHeight - dockTop).toInt())
                             drawOverlay(backdropSlot, 0f, 0f, outWidth.toFloat(), outHeight.toFloat())
                             GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
                             GLES20.glUseProgram(program)
@@ -2087,7 +2108,7 @@ class DualDisplayComposer(
                     if (solidDock) {
                         // Solid plate in the dock's area (GL origin bottom-left); the dock's scrim tints it as it tints the glass
                         GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
-                        GLES20.glScissor(0, 0, dockRight.toInt(), (outHeight - dockTop).toInt())
+                        GLES20.glScissor(dockLeft.toInt(), 0, (dockRight - dockLeft).toInt(), (outHeight - dockTop).toInt())
                         val tone = dockSolidColor
                         GLES20.glClearColor(
                             ((tone shr 16) and 0xFF) / 255f,
@@ -2109,7 +2130,7 @@ class DualDisplayComposer(
                 if (dockAtBottom) {
                     drawInput(dock, 0f, outWidth.toFloat(), 0f, dockH.toFloat())
                 } else {
-                    drawInput(dock, 0f, dockW.toFloat(), 0f, outHeight.toFloat())
+                    drawInput(dock, dockLeft, dockRight, 0f, outHeight.toFloat())
                 }
                 GLES20.glDisable(GLES20.GL_BLEND)
             }
@@ -2120,7 +2141,7 @@ class DualDisplayComposer(
             if (assistLayerVisible && assistLayer.hasContent) {
                 GLES20.glEnable(GLES20.GL_BLEND)
                 GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-                drawInput(assistLayer, appLeft, outWidth.toFloat(), appBottom, outHeight.toFloat())
+                drawInput(assistLayer, appLeft, appRight, appBottom, outHeight.toFloat())
                 GLES20.glDisable(GLES20.GL_BLEND)
             }
             syncOverlayTexture(focusRingSlot, focusRing)?.let { ring ->
@@ -2251,7 +2272,7 @@ class DualDisplayComposer(
                     runCatching { GLES20.glDeleteTextures(2, b.tex, 0) }
                 }
             }
-            for (slot in arrayOf(overlaySlot, pageDotsSlot, assistiveDotSlot, focusRingSlot, backdropSlot)) {
+            for (slot in arrayOf(overlaySlot, pageDotsSlot, assistiveDotSlot, focusRingSlot, glanceSlot, backdropSlot)) {
                 if (slot.texture != 0) {
                     runCatching { GLES20.glDeleteTextures(1, intArrayOf(slot.texture), 0) }
                     slot.texture = 0
