@@ -999,7 +999,8 @@ object VirtualLauncher {
     /** The floating dock shows as a pill right now (not beside an app, car settings or background apps).
      * Also floats on the CarPlay home screen (desktop) so the sidebar doesn't crowd the app area,
      * giving more room for the iOS keyboard's OK button on tall screens like 1920x880. */
-    fun dockFloatingNow(): Boolean = appContextRef?.let { DockPrefs.floating(it) } == true && !appInFront && (!ownScreenInFront || desktopInFront)
+    fun dockFloatingNow(): Boolean =
+        appContextRef?.let { DockPrefs.floating(it) } == true && !appInFront && (!ownScreenInFront || desktopInFront)
 
     /** A full-screen app or the full-screen map (not the desktop or dashboard) is in front. */
     @Volatile
@@ -3901,11 +3902,12 @@ object VirtualLauncher {
      * a `wm density` override stays with the display's unique id. Pixels and touch are unchanged.
      */
     private fun applyAppDensity(display: Int) {
-        val auto = when (display) {
-            appHiDisplayId -> hiDensityDpi
-            appDisplayId -> appAutoDensity
-            else -> 0
-        }
+        val auto =
+            when (display) {
+                appHiDisplayId -> hiDensityDpi
+                appDisplayId -> appAutoDensity
+                else -> 0
+            }
         if (display < 0 || auto <= 0) return
         val scale =
             appContextRef?.let {

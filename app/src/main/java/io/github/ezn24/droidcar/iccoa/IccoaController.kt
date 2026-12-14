@@ -239,6 +239,7 @@ object IccoaController {
                 )
             val surface = enc.start() ?: return endConnection("no video encoder")
             encoder = enc
+            SessionController.activeTargetFps = plan.fps
             targetFps = plan.fps
             // UIBC touch is already scaled to the stream by the transport: identity mapping here
             TouchRouter.setCoordinateScale(plan.streamWidth, plan.streamHeight, plan.streamWidth, plan.streamHeight)
@@ -275,7 +276,7 @@ object IccoaController {
                     }
                     connectingTo?.let { prefs(ctx).edit().putString(KEY_ADDRESS, it.address).apply() }
                     audio =
-                        SystemAudioTap(SAMPLE_RATE, CHANNELS, log) { pcm -> transport?.audio(pcm) }.also { it.start() }
+                        SystemAudioTap(SAMPLE_RATE, CHANNELS, log, onPcm = { pcm -> transport?.audio(pcm) }).also { it.start() }
                     SessionController.maybeAutoPlay(ctx)
                     log("ICCOA: projecting ${w}x$h@${plan.fps} (car asked ${config.width}x${config.height}@${config.fps})")
                 }
