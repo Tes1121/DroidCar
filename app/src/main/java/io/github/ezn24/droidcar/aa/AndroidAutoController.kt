@@ -22,6 +22,7 @@ import io.github.ezn24.droidcar.aa.transport.UsbAccessoryTransport
 import io.github.ezn24.droidcar.aa.transport.WirelessConnector
 import io.github.ezn24.droidcar.aa.transport.WirelessPermissionException
 import io.github.ezn24.droidcar.aa.transport.WirelessVpnBlockedException
+import io.github.ezn24.droidcar.audio.AudioFramePacer
 import io.github.ezn24.droidcar.audio.SystemAudioTap
 import io.github.ezn24.droidcar.capture.HiddenDisplaySource
 import io.github.ezn24.droidcar.input.TouchReports
@@ -117,6 +118,9 @@ object AndroidAutoController {
     @Volatile private var source: HiddenDisplaySource? = null
 
     @Volatile private var tap: SystemAudioTap? = null
+
+    /** Paces captured audio into the car's ack window (see [AudioFramePacer]). */
+    @Volatile private var pacer: AudioFramePacer? = null
 
     /** Underflows the car reported on any of its audio streams, for the session log. */
     private val underflows = java.util.concurrent.atomic.AtomicLong(0)
@@ -627,23 +631,43 @@ object AndroidAutoController {
         log("AA: touch panel ${pw}x$ph -> mapped from ${srcX}x$srcY")
     }
 
+    /**
+     * One frame to the car's media stream, started/re-focused when sound resumes. Returns false when the ack window has
+     * no room right now (the pacer retries it, see [AudioFramePacer]).
+     */
+    private fun sendFrame(
+        ch: AudioChannel,
+        pcm: ByteArray,
+    ): Boolean {
+        if (System.currentTimeMillis() - lastPcmAt > AUDIO_IDLE_MS) {
+            session?.requestAudioFocus(AudioFocusRequestType.AUDIO_FOCUS_GAIN)
+            ch.startPlayback()
+        }
+        val buf = ByteArray(pcm.size + HEADROOM)
+        System.arraycopy(pcm, 0, buf, HEADROOM, pcm.size)
+        val sent = ch.sendPcm(buf, HEADROOM, pcm.size, System.nanoTime() / 1000)
+        if (sent) {
+            lastPcmAt = System.currentTimeMillis()
+        } else {
+            droppedByUs++
+        }
+        return sent
+    }
+
     private fun startAudio() {
         startGuidance()
-        val onPcm: (ByteArray) -> Unit = { pcm ->
-            val ch = media
-            if (ch != null) {
-                if (System.currentTimeMillis() - lastPcmAt > AUDIO_IDLE_MS) {
-                    session?.requestAudioFocus(AudioFocusRequestType.AUDIO_FOCUS_GAIN)
-                    ch.startPlayback()
-                }
-                lastPcmAt = System.currentTimeMillis()
-                val buf = ByteArray(pcm.size + HEADROOM)
-                System.arraycopy(pcm, 0, buf, HEADROOM, pcm.size)
-                if (!ch.sendPcm(buf, HEADROOM, pcm.size, System.nanoTime() / 1000)) {
-                    // The window is full: the car is behind us, so this frame never reaches it (see droppedChunks).
-                    droppedByUs++
+        // Pace the capture out instead of sending every block at once: the ack window is 24 messages and the car acks
+        // about once a second, so a Shizuku capture block overran it and sendPcm threw the surplus away ("dropped 340,
+        // refused by the window 340" in 22 s on a Deepal S07, heard as sound cutting in and out).
+        pacer =
+            AudioFramePacer(log = log).also { p ->
+                p.start(FRAME_MS) { frame ->
+                    val ch = media
+                    if (ch != null) sendFrame(ch, frame) else false
                 }
             }
+        val onPcm: (ByteArray) -> Unit = { pcm ->
+            pacer?.submit(pcm)
         }
         tap =
             SystemAudioTap(
@@ -686,9 +710,14 @@ object AndroidAutoController {
                     if (!streaming) break
                     val ch = media ?: continue
                     if (lastPcmAt == 0L) continue
+                    val paced =
+                        pacer?.let {
+                            "pending ${it.pending}, late ${it.droppedByWindow}, overflow ${it.droppedByOverflow}, " +
+                                "skipped ${it.skipped}"
+                        } ?: "off"
                     log(
-                        "AA: media audio ${ch.report()}, underflows ${underflows.get()}, refused by the window $droppedByUs, " +
-                            "stopped/restarted $streamRestarts time(s)",
+                        "AA: media audio ${ch.report()}, underflows ${underflows.get()}, refused by the window " +
+                            "$droppedByUs, stopped/restarted $streamRestarts time(s), pacer $paced",
                     )
                 }
             } catch (_: InterruptedException) {
@@ -1008,6 +1037,8 @@ object AndroidAutoController {
         streaming = false
         micWatch?.interrupt()
         micWatch = null
+        pacer?.stop()
+        pacer = null
         tap?.stop()
         tap = null
         stopGuidance()
@@ -1301,6 +1332,9 @@ object AndroidAutoController {
     }
 
     private const val HEADROOM = 10
+
+    /** Capture frame duration (48 kHz, 20 ms): the pacer's tick, must match [SystemAudioTap]'s frameMs. */
+    private const val FRAME_MS = 20
     private const val MIC_WATCH_MS = 400L
     private const val MIC_QUIET_MS = 2_000L
     private const val MIC_REPORT_MS = 3_000L
