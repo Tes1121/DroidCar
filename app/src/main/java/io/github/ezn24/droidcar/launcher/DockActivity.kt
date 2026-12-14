@@ -306,7 +306,7 @@ class DockActivity : AppCompatActivity() {
     ) {
         val scrim = findViewById<View>(R.id.dockScrim) ?: return
         if (scrim.width <= 0) return
-        val floating = DockPrefs.floating(this)
+        val floating = VirtualLauncher.usesDedicatedSideDock() || DockPrefs.floating(this)
         scrim.background =
             if (floating) null else android.graphics.drawable.ColorDrawable(android.graphics.Color.argb(scrimAlpha, 0, 0, 0))
         val panel =
@@ -344,7 +344,7 @@ class DockActivity : AppCompatActivity() {
     private var shiftK = 0f
 
     private fun shiftTarget(): Float =
-        if (DockPrefs.floating(this) && !VirtualLauncher.appInFront && !VirtualLauncher.ownScreenInFront) 1f else 0f
+        if (VirtualLauncher.dockFloatingNow()) 1f else 0f
 
     private fun applyShift(row: android.view.View) {
         shiftAnimator?.cancel()
@@ -450,7 +450,7 @@ class DockActivity : AppCompatActivity() {
         val percent = DockPrefs.blur(this)
         // Glass (blur on): the dock no longer paints its own blurred wallpaper slice; the compositor blurs whatever lies under the
         // dock live (wallpaper and the map / cards sliding past) and the scrim above only tints it. Blur off: the old opaque dock.
-        val glass = percent > 0
+        val glass = percent > 0 || VirtualLauncher.usesDedicatedSideDock()
         val background = if (glass) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background))
         findViewById<android.view.ViewGroup>(android.R.id.content)?.getChildAt(0)?.setBackgroundColor(background)
