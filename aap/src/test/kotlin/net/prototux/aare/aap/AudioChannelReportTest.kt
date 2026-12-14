@@ -79,20 +79,33 @@ class AudioChannelReportTest {
         hu.ackAudio = false
         media.startPlayback()
 
-        var ts = 0L
-        while (media.hasRoom) {
-            assertTrue(media.sendPcm(ByteArray(10 + 3840), 10, 3840, ts++ * 20_000L))
+        val window = media.maxUnacked + AudioChannel.SLACK
+        repeat(window) {
+            assertTrue(media.sendPcm(ByteArray(3850), 10, 3840, it * 20_000L))
         }
+        assertFalse(media.hasRoom)
+        // Each successful send already counted as one attempt without an ACK.
+        val remaining = 2 * media.maxUnacked + MediaSinkChannel.ACKLESS_AFTER - window
+        repeat(remaining) { media.noteWindowFull() }
+        assertEquals(remaining.toLong(), media.droppedChunks)
         assertFalse(media.ackless)
 
-        val before = media.droppedChunks
         media.noteWindowFull()
-        assertEquals(before + 1L, media.droppedChunks)
-        assertFalse("one dropped frame must not trip ackless immediately", media.ackless)
+        assertTrue(media.ackless)
+        assertTrue(media.hasRoom)
+        media.noteWindowFull()
+        assertEquals(remaining + 1L, media.droppedChunks)
+    }
 
-        val threshold = 2 * media.maxUnacked + MediaSinkChannel.ACKLESS_AFTER + 2
-        repeat(threshold) { media.noteWindowFull() }
-        assertEquals(before + 1L + threshold, media.droppedChunks)
-        assertTrue("sustained noteWindowFull without acks must trip ackless", media.ackless)
+    @Test
+    fun staleWindowTimeoutsOutsidePlaybackAreIgnored() {
+        val (_, channels) = openAllAudioChannels()
+        val media = channels.first { it.streamType.name.endsWith("MEDIA") }
+        media.noteWindowFull()
+        media.startPlayback()
+        media.stopPlayback()
+        media.noteWindowFull()
+        assertEquals(0L, media.droppedChunks)
+        assertFalse(media.hasRoom)
     }
 }

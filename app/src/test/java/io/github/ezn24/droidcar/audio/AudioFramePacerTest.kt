@@ -220,4 +220,28 @@ class AudioFramePacerTest {
             pacer.stop()
         }
     }
+
+    @Test
+    fun rejectedSendIsCountedOnceWithoutReportingASecondWindowTimeout() {
+        val now = AtomicLong(1L)
+        val pacer = AudioFramePacer(log = {}, clockNanos = now::get, parkNanos = { now.addAndGet(it) })
+        val timeouts = AtomicInteger()
+        val received = CopyOnWriteArrayList<Int>()
+        val done = CountDownLatch(1)
+        try {
+            pacer.start(onWindowFull = { timeouts.incrementAndGet() }) { frame ->
+                received.add(frame[0].toInt())
+                if (frame[0].toInt() == 2) done.countDown()
+                frame[0].toInt() == 2
+            }
+            pacer.submit(byteArrayOf(1))
+            pacer.submit(byteArrayOf(2))
+            assertTrue(done.await(3, TimeUnit.SECONDS))
+            assertEquals(listOf(1, 2), received.toList())
+            assertEquals(1L, pacer.droppedByWindow)
+            assertEquals(0, timeouts.get())
+        } finally {
+            pacer.stop()
+        }
+    }
 }

@@ -29,7 +29,7 @@ jobs:
       - name: Configure Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Build, test and lint
-        run: bash ./gradlew :app:assembleStandardDebug :app:testStandardDebugUnitTest :app:lintStandardDebug --stacktrace
+        run: bash ./gradlew :aap:test :app:assembleStandardDebug :app:testStandardDebugUnitTest :app:lintStandardDebug --stacktrace
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
@@ -44,6 +44,8 @@ jobs:
         with:
           name: branch-check-reports-${{ github.sha }}
           path: |
+            aap/build/reports/tests/**
+            aap/build/test-results/**
             app/build/reports/tests/**
             app/build/test-results/**
             app/build/reports/lint-results-*

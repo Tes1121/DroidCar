@@ -63,4 +63,23 @@ class AaVideoBitrateTest {
         repeat(40) { ctrl.step(0, 0, 20, 5) }
         assertEquals(cap, ctrl.current)
     }
+
+    @Test
+    fun latencyLimitsTriggerIndependentlyAtTheBoundary() {
+        for ((ack, send) in listOf(150L to 0L, 0L to 60L)) {
+            val ctrl = AaVideoBitrate(5_000_000, AaVideoBitrate.WIRELESS_MAX_BITRATE)
+            assertNull(ctrl.step(2, 0, 149, 59))
+            assertEquals(3_500_000, ctrl.step(0, 0, ack, send))
+        }
+    }
+
+    @Test
+    fun unchangedDropCountAllowsRecoveryOnlyAfterConsecutiveHealthyTicks() {
+        val ctrl = AaVideoBitrate(5_000_000, AaVideoBitrate.WIRELESS_MAX_BITRATE)
+        assertEquals(3_500_000, ctrl.step(0, 2, 0, 0))
+        repeat(3 + 4) { assertNull(ctrl.step(0, 2, 60, 24)) }
+        assertNull(ctrl.step(0, 2, 60, 25))
+        repeat(4) { assertNull(ctrl.step(0, 2, 60, 24)) }
+        assertEquals(3_920_000, ctrl.step(0, 2, 60, 24))
+    }
 }
