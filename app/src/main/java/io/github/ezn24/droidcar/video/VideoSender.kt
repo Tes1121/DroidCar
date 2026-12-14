@@ -129,6 +129,9 @@ class VideoSender(
     private var statWindowBytes = 0L
     private var statWindowStartAt = 0L
 
+    /** Frame-stall detection: keepAlives alone must not mask a wedged encoder (frozen picture). */
+    private val stallWatchdog = VideoStallWatchdog()
+
     @Volatile
     private var framesSent = 0L
     private var keyFramesSent = 0L
@@ -320,6 +323,30 @@ class VideoSender(
     }
 
     /**
+     * No encoder output for a while: nudge the encoder with a key frame request a few times,
+     * then log the stall (throttled) so a frozen picture leaves evidence in the exported log
+     * instead of looking like a healthy session that only sends keepAlives.
+     */
+    private fun checkFrameStall() {
+        val now = android.os.SystemClock.uptimeMillis()
+        when (stallWatchdog.check(now)) {
+            VideoStallWatchdog.Action.NONE -> Unit
+            VideoStallWatchdog.Action.REQUEST_KEY_FRAME -> {
+                log(
+                    "VIDEO: no frame for ${stallWatchdog.frameAgeMs(now)}ms while streaming - " +
+                        "requesting a key frame to unstick the encoder",
+                )
+                requestKeyFrame()
+            }
+            VideoStallWatchdog.Action.REPORT_STALLED ->
+                log(
+                    "VIDEO: frame stall persists (${stallWatchdog.frameAgeMs(now)}ms without a frame, " +
+                        "keepAlives still flowing) - encoder/composer wedged or the head unit owns the screen",
+                )
+        }
+    }
+
+    /**
      * Re-prime the receiver's decoder: request an IDR, hold back the old GOP until it arrives,
      * and resend VideoConfig right in front of it (adapter `requestUI`/`forceKeyFrame`; the car
      * tears its decoder down while its native UI owns the screen).
@@ -363,6 +390,7 @@ class VideoSender(
                     }
                 when {
                     index == MediaCodec.INFO_TRY_AGAIN_LATER -> {
+                        checkFrameStall()
                         maybeSendKeepAlive(output)
                         continue
                     }
@@ -670,6 +698,7 @@ class VideoSender(
         output.write(sealed)
         output.flush()
         framesSent++
+        stallWatchdog.onFrame(android.os.SystemClock.uptimeMillis())
         framesSinceKeepAlive++
         bytesSinceKeepAlive += plain.size.toLong()
         if (keyFrame) keyFramesSent++
