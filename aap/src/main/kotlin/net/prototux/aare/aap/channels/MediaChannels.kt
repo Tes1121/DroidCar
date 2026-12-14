@@ -659,6 +659,18 @@ class AudioChannel(
     fun stopPlayback() = stopStream()
 
     /**
+     * How the head unit takes the running audio stream, for the session log. Audio has no frames or focus, so the
+     * useful numbers are the ack window (a stalled or slow car shows as a full window) and the chunks we had to drop
+     * to stay in real time; underflows the car reports are counted by [underflows].
+     */
+    fun report(): String =
+        "${if (streamType == AudioStreamType.AUDIO_STREAM_GUIDANCE) "guidance" else "media"} sent $streamSent, " +
+            "$streamAcks acks, window $maxUnacked, in flight ${unacked.get()}, dropped $droppedChunks, " +
+            "underflows $underflows, longest ack wait $maxAckGapMs ms" +
+            (if (ackless) ", no acks from the car, sending unpaced" else "") +
+            (if (!started) ", stopped" else "")
+
+    /**
      * Sends a PCM chunk (10 bytes of headroom before [offset]). Returns false, dropping the chunk,
      * when the head unit is too far behind: audio must stay in real time.
      */
