@@ -118,7 +118,21 @@ object AndroidAutoController {
 
     @Volatile private var tap: SystemAudioTap? = null
 
+    /** Underflows the car reported on any of its audio streams, for the session log. */
+    private val underflows = java.util.concurrent.atomic.AtomicLong(0)
+
+    /** Last time a non-silent PCM frame went to the car (wall clock); 0 = nothing has played yet. */
     @Volatile private var lastPcmAt = 0L
+
+    /** Frames [AudioChannel.sendPcm] refused because the car's ack window was full (our copy of droppedChunks). */
+    @Volatile private var droppedByUs = 0L
+
+    /**
+     * How many times the media stream was stopped and restarted inside one session because the phone went quiet for
+     * [AUDIO_IDLE_MS]. A track gap or a pause shorter than the car's fade-out is enough, and each restart is audible
+     * on the car as a cut (2026-12-14: the count makes it possible to see that without a bench).
+     */
+    @Volatile private var streamRestarts = 0
 
     /** The car's navigation-voice channel and the reader of the phone's separated navigation voice. */
     @Volatile private var guidance: AudioChannel? = null
@@ -468,6 +482,21 @@ object AndroidAutoController {
                     if (streaming) startGuidance()
                 }
             }
+
+            /**
+             * 0x800B: the car ran out of samples to play. Until 2026-12-14 this was counted in [AudioChannel.underflows]
+             * and then thrown away, which is exactly the report a "sound cuts in and out" session needs (Deepal S07
+             * field report): an underflow means our PCM arrived late or in holes, not that the link asked for more.
+             */
+            override fun onUnderflow(channel: AudioChannel) {
+                val total = underflows.incrementAndGet()
+                if (total == 1L || total % UNDERFLOW_LOG_EVERY == 0L) {
+                    log(
+                        "AA: the car ran out of ${if (channel === media) "media" else "guidance"} audio " +
+                            "($total underflows, ${channel.droppedChunks} chunks dropped by us, ${channel.report()})",
+                    )
+                }
+            }
         }
 
     private val videoListener =
@@ -573,6 +602,10 @@ object AndroidAutoController {
                 carDetail.orEmpty(),
             )
         }
+        // A new session starts its own counters: a leftover count from the previous one reads as a live fault.
+        underflows.set(0)
+        droppedByUs = 0
+        streamRestarts = 0
         startAudio()
         startMicWatch(ctx.packageName)
         SessionController.maybeAutoPlay(ctx)
@@ -596,9 +629,9 @@ object AndroidAutoController {
 
     private fun startAudio() {
         startGuidance()
-        tap =
-            SystemAudioTap(48_000, 2, log) { pcm ->
-                val ch = media ?: return@SystemAudioTap
+        val onPcm: (ByteArray) -> Unit = { pcm ->
+            val ch = media
+            if (ch != null) {
                 if (System.currentTimeMillis() - lastPcmAt > AUDIO_IDLE_MS) {
                     session?.requestAudioFocus(AudioFocusRequestType.AUDIO_FOCUS_GAIN)
                     ch.startPlayback()
@@ -606,8 +639,25 @@ object AndroidAutoController {
                 lastPcmAt = System.currentTimeMillis()
                 val buf = ByteArray(pcm.size + HEADROOM)
                 System.arraycopy(pcm, 0, buf, HEADROOM, pcm.size)
-                ch.sendPcm(buf, HEADROOM, pcm.size, System.nanoTime() / 1000)
-            }.also { it.start() }
+                if (!ch.sendPcm(buf, HEADROOM, pcm.size, System.nanoTime() / 1000)) {
+                    // The window is full: the car is behind us, so this frame never reaches it (see droppedChunks).
+                    droppedByUs++
+                }
+            }
+        }
+        tap =
+            SystemAudioTap(
+                sampleRate = 48_000,
+                channels = 2,
+                log = log,
+                // Our capture died, not the car's: the two read the same on the car, so the log must tell them apart.
+                onDeath = { reason ->
+                    if (streaming) {
+                        log("AA: media audio source died ($reason) - reopening it, the session stays up")
+                    }
+                },
+                onPcm = onPcm,
+            ).also { it.start() }
         Thread({
             try {
                 while (streaming) {
@@ -617,11 +667,33 @@ object AndroidAutoController {
                         // Silence: let the car's own sources play again
                         ch.stopPlayback()
                         lastPcmAt = 0
+                        streamRestarts++
                     }
                 }
             } catch (_: InterruptedException) {
             }
         }, "aa-audio-idle").apply {
+            isDaemon = true
+            start()
+        }
+        // What the car reports about the stream, which is the only place underflow / ack-window drops are visible.
+        // Without it a "sound cuts in and out" session logs nothing between the first frame and the disconnect
+        // (2026-12-14 Deepal S07 field report).
+        Thread({
+            try {
+                while (streaming) {
+                    Thread.sleep(AUDIO_REPORT_MS)
+                    if (!streaming) break
+                    val ch = media ?: continue
+                    if (lastPcmAt == 0L) continue
+                    log(
+                        "AA: media audio ${ch.report()}, underflows ${underflows.get()}, refused by the window $droppedByUs, " +
+                            "stopped/restarted $streamRestarts time(s)",
+                    )
+                }
+            } catch (_: InterruptedException) {
+            }
+        }, "aa-audio-report").apply {
             isDaemon = true
             start()
         }
@@ -657,6 +729,9 @@ object AndroidAutoController {
                         if (io.github.ezn24.droidcar.audio
                                 .readPcmFrame(input, frame) < 0
                         ) {
+                            // 2026-12-14: this used to break silently, and the EPIPE it reports was the only trace
+                            // of the navigation voice dying mid-prompt (see carinput_svc.log "EPIPE").
+                            if (streaming) log("AA: navigation voice capture ended (pipe closed) - a later session must reopen it")
                             break
                         }
                         val now = System.currentTimeMillis()
@@ -1229,7 +1304,20 @@ object AndroidAutoController {
     private const val MIC_WATCH_MS = 400L
     private const val MIC_QUIET_MS = 2_000L
     private const val MIC_REPORT_MS = 3_000L
-    private const val AUDIO_IDLE_MS = 1_000L
+    /**
+     * How long a quiet phone may stay quiet before the car's media stream is closed so its own radio/navigation can
+     * play. 1 s was too eager (2026-12-14 field report, sound cutting in and out): a track change, a short pause or a
+     * decoder restart on the phone is silent for about a second, and every one of those closed and reopened the
+     * stream on the car, which is audible as a cut. The head unit tolerates a longer open stream without trouble.
+     */
+    private const val AUDIO_IDLE_MS = 4_000L
+
+
+    /** How often the session log gets the car's own audio report (underflows, ack window, drops). */
+    private const val AUDIO_REPORT_MS = 20_000L
+
+    /** Underflow log cadence: the first, then every Nth (a stuttering stream reports hundreds per minute). */
+    private const val UNDERFLOW_LOG_EVERY = 25L
     private const val TAP_HELD_MS = 250L
     private const val GUIDANCE_IDLE_MS = 800L
     private const val TAP_LOG_LIMIT = 30
