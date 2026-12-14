@@ -174,7 +174,9 @@ class AudioSender(
     // in steps (upstream car logs: one 0.4 s hole in 5 min = +0.4 s for the rest of the drive). Capture now only
     // queues; the pacer sends one packet per tick of wall time and fills an empty queue with a silence frame, so
     // ts stays linear with wall time and a stall becomes a short gap instead of added delay.
-    private val sendQueue = java.util.concurrent.LinkedBlockingQueue<ByteArray>()
+    // Bounded by construction, not only by the size check at the producer: a second producer
+    // racing the check must not grow the queue (and its latency/memory) without limit.
+    private val sendQueue = java.util.concurrent.ArrayBlockingQueue<ByteArray>(SEND_QUEUE_CAP)
     private var pacerThread: Thread? = null
 
     /** Last sent packet (ts, nanoTime): fallback anchor for sync packets. */
@@ -778,7 +780,10 @@ class AudioSender(
                             log("AUDIO: send queue full, dropped the oldest packet (total $queueDroppedPackets)")
                         }
                     }
-                    sendQueue.offer(queued)
+                    if (!sendQueue.offer(queued)) {
+                        // Lost the race against another producer after the size check above.
+                        queueDroppedPackets++
+                    }
                     captureFedFrames.incrementAndGet()
                 }
             }
