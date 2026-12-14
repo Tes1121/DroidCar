@@ -118,7 +118,9 @@
     <string name="choose_other_map" formatted="false">選擇其他已安裝應用…</string>
     <string name="language" formatted="false">語言</string>
     <string name="follow_system" formatted="false">跟隨系統</string>
-    <string name="dashboard_layout_note" formatted="false">地圖與媒體維持 3:1 分屏比例。</string>
+    <string name="dashboard_layout_note" formatted="false">地圖與媒體預設維持 3:1 分屏比例，可用上方滑桿調整。</string>
+    <string name="dashboard_split">地圖分屏比例</string>
+    <string name="dashboard_split_note">地圖佔儀表板分屏的比例（預設 75%，即 3:1），按車保存。連線中放開滑桿後立即重排車機畫面（除地圖外開著的 App 會關閉）。</string>
     <string name="screen_001" formatted="false">藍芽 iAP2 握手 → 加入車機熱點 → 建立 CarPlay 會話</string>
     <string name="screen_002" formatted="false">桌布已更新</string>
     <string name="screen_003" formatted="false">儲存失敗</string>
@@ -761,4 +763,31 @@
     <string name="dock_bar_title">底部 Dock</string>
     <string name="dock_clock_place">時鐘位置</string>
     <string name="dock_icons_place">狀態圖標位置</string>
+    <string name="parked_gate_title">停車後可用</string>
+    <string name="parked_gate_body">行駛中不開啟影片、遊戲、社群和聊天應用程式。</string>
+    <string name="glance_call_ringing">來電</string>
+    <string name="glance_call_active">通話中</string>
+    <string name="glance_eta">預計 %1$s 抵達</string>
+    <string name="glance_ready">準備就緒</string>
+    <string name="glance_navigating">導航中</string>
+    <string name="voice_listening">正在聆聽…</string>
+    <string name="voice_active">語音助理工作中</string>
+    <string name="voice_hint">說出你的需求，或點按螢幕取消。</string>
+    <string name="dock_side">側邊 Dock 位置</string>
+    <string name="dock_side_left">左側</string>
+    <string name="dock_side_right">右側（右駕）</string>
+    <string name="dock_side_note">按車保存；僅影響側邊 Dock，底部 Dock 不受影響。泰語預設右側。</string>
+    <string name="driving_restrictions">行駛限制</string>
+    <string name="driving_restrictions_note">根據手機 GPS 車速：行駛中不開啟影片、遊戲、社群和聊天應用程式。需要定位權限；沒有權限時不生效。</string>
+    <string name="redact_notif_driving">行駛中隱藏訊息內容</string>
+    <string name="notif_policy_driving">行駛中只顯示駕駛相關通知</string>
+    <string name="glance_strip">儀表板速覽條</string>
+    <string name="glance_strip_note">時鐘和日期，以及通話、導航或正在播放的內容。點按一次開啟對應介面。</string>
+    <string name="ev_charging">尋找充電站</string>
+    <string name="ev_charging_note">在地圖應用程式中搜尋附近的電動車充電站。</string>
+    <string name="destination_sharing">分享目的地（實驗）</string>
+    <string name="destination_sharing_note">把導航目的地名稱傳給車機（路線指引）。預設關閉。</string>
+    <string name="audio_ducking">通話和語音時降低音樂音量</string>
+    <string name="voice_control_screen">語音助理狀態屏</string>
+    <string name="carplay_guide_section">駕駛安全與速覽</string>
 </resources>

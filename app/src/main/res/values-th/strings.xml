@@ -118,7 +118,9 @@
    <string name="choose_other_map" formatted="false">เลือกแอปที่ติดตั้งอื่น...</string>
    <string name="language" formatted="false">ภาษา</string>
    <string name="follow_system" formatted="false">ค่าเริ่มต้นของระบบ</string>
-   <string name="dashboard_layout_note" formatted="false">แผงแผนที่และสื่อจะแบ่งอัตราส่วน 3:1 ไว้</string>
+   <string name="dashboard_layout_note" formatted="false">แผงแผนที่และสื่อแบ่ง 3:1 เป็นค่าเริ่มต้น ปรับได้ด้วยตัวเลื่อนด้านบน</string>
+   <string name="dashboard_split">สัดส่วนแบ่งจอแดชบอร์ด</string>
+   <string name="dashboard_split_note">สัดส่วนพื้นที่แผนที่ในการแบ่งจอ (ค่าเริ่มต้น 75% คือ 3:1) บันทึกแยกตามรถ ระหว่างเชื่อมต่อ ปล่อยตัวเลื่อนแล้วจอรถจะจัดใหม่ทันที (แอปที่เปิดบนรถนอกเหนือจากแผนที่จะปิด)</string>
    <string name="screen_001" formatted="false">จับมือ Bluetooth → เข้าร่วมรถ Wi-Fi → เริ่ม CarPlay</string>
    <string name="screen_002" formatted="false">อัปเดตวอลเปเปอร์แล้ว</string>
    <string name="screen_003" formatted="false">ไม่สามารถบันทึกได้</string>
@@ -753,4 +755,31 @@
    <string name="dock_bar_title">ท่าเรือด้านล่าง</string>
    <string name="dock_clock_place">ตำแหน่งนาฬิกา</string>
    <string name="dock_icons_place">ตำแหน่งไอคอนสถานะ</string>
+    <string name="parked_gate_title">ใช้ได้เมื่อจอดรถ</string>
+    <string name="parked_gate_body">ขณะขับรถจะไม่เปิดแอปวิดีโอ เกม โซเชียล และแชท</string>
+    <string name="glance_call_ringing">สายเรียกเข้า</string>
+    <string name="glance_call_active">กำลังคุยสาย</string>
+    <string name="glance_eta">ถึงประมาณ %1$s</string>
+    <string name="glance_ready">พร้อมใช้งาน</string>
+    <string name="glance_navigating">กำลังนำทาง</string>
+    <string name="voice_listening">กำลังฟัง…</string>
+    <string name="voice_active">ผู้ช่วยเสียงกำลังทำงาน</string>
+    <string name="voice_hint">พูดสิ่งที่ต้องการ หรือแตะหน้าจอเพื่อยกเลิก</string>
+    <string name="dock_side">ตำแหน่ง Dock ด้านข้าง</string>
+    <string name="dock_side_left">ซ้าย</string>
+    <string name="dock_side_right">ขวา (พวงมาลัยขวา)</string>
+    <string name="dock_side_note">บันทึกแยกตามรถ ย้ายเฉพาะ Dock ด้านข้าง ส่วน Dock ด้านล่างไม่เปลี่ยน ภาษาไทยค่าเริ่มต้นอยู่ขวา</string>
+    <string name="driving_restrictions">ข้อจำกัดขณะขับรถ</string>
+    <string name="driving_restrictions_note">ใช้ความเร็วจาก GPS ของมือถือ ขณะขับจะไม่เปิดแอปวิดีโอ เกม โซเชียล และแชท ต้องอนุญาตตำแหน่ง ถ้าไม่อนุญาตจะไม่จำกัดอะไร</string>
+    <string name="redact_notif_driving">ซ่อนเนื้อหาข้อความขณะขับ</string>
+    <string name="notif_policy_driving">แสดงเฉพาะการแจ้งเตือนเกี่ยวกับการขับขณะขับ</string>
+    <string name="glance_strip">แถบสรุปบนแดชบอร์ด</string>
+    <string name="glance_strip_note">นาฬิกาและวันที่ พร้อมสายที่คุย การนำทาง หรือเพลงที่เล่น แตะครั้งเดียวเพื่อเปิด</string>
+    <string name="ev_charging">ค้นหาจุดชาร์จ EV</string>
+    <string name="ev_charging_note">ค้นหาสถานีชาร์จรถไฟฟ้าใกล้ ๆ ในแอปแผนที่ของคุณ</string>
+    <string name="destination_sharing">แชร์ปลายทาง (ทดลอง)</string>
+    <string name="destination_sharing_note">ส่งชื่อปลายทางนำทางให้จอรถ (route guidance) ปิดเป็นค่าเริ่มต้น</string>
+    <string name="audio_ducking">ลดเสียงเพลงเมื่อคุยสายและใช้เสียง</string>
+    <string name="voice_control_screen">หน้าจอสถานะผู้ช่วยเสียง</string>
+    <string name="carplay_guide_section">ความปลอดภัยขณะขับและแถบสรุป</string>
 </resources>

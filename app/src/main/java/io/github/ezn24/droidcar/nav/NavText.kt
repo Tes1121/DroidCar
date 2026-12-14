@@ -27,6 +27,8 @@ data class NavInfo(
     val junction: Int? = null,
     val afterRoad: String = "",
     val currentRoad: String = "",
+    /** Destination name when the source knows it (car-app Trip); shared only behind the experimental toggle. */
+    val destination: String = "",
     val remaining: Distance? = null,
     val timeRemainingSeconds: Long? = null,
     val etaEpochSeconds: Long? = null,

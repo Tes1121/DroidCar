@@ -81,8 +81,23 @@ object NotificationBannerController {
             return
         }
         if (notification.visibility == Notification.VISIBILITY_SECRET) return
+        // Driving policy (guide pp.51-52): message content is redacted, non-driving categories are
+        // suppressed. Decided before the dedupe signature so the same notification can re-show in
+        // full once parked.
+        val drivingAction =
+            drivingBannerAction(
+                category = notification.category,
+                packageName = sbn.packageName,
+                driving = io.github.ezn24.droidcar.safety.DrivingState.driving,
+                redactEnabled = DisplayPrefs.redactNotificationsWhileDriving(context),
+                policyEnabled = DisplayPrefs.notificationPolicyWhileDriving(context),
+            )
+        if (drivingAction == DrivingBannerAction.HIDE) return
+        val redact = drivingAction == DrivingBannerAction.REDACT
+        val shownTitle = if (redact) UiStrings.text(R.string.new_notification) else title
+        val shownText = if (redact) "" else text
         val now = android.os.SystemClock.elapsedRealtime()
-        val nextSignature = "${sbn.key}|$title|$text"
+        val nextSignature = "${sbn.key}|$shownTitle|$shownText"
         if (signature == nextSignature && now - lastPost < 5000) return
         signature = nextSignature
         lastPost = now
@@ -106,8 +121,8 @@ object NotificationBannerController {
                     night = WallpaperStore.isNight(app),
                     icon = icon,
                     appName = label,
-                    title = if (locked) UiStrings.text(R.string.new_notification) else title,
-                    body = if (locked) "" else text,
+                    title = if (locked) UiStrings.text(R.string.new_notification) else shownTitle,
+                    body = if (locked) "" else shownText,
                     now = UiStrings.text(R.string.notif_now),
                 )
             val width = bitmap.width

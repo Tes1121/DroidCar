@@ -39,6 +39,7 @@ class CarAppMapActivity : ComponentActivity() {
         }
         runtime.onTrip = { conn, trip -> CarAppGuidance.onTrip(conn, trip) }
         runtime.startLocation()
+        runtime.startDrivingWatch()
         updateNight(initial = true)
         CarNight.addListener(nightListener)
         nightHandler.postDelayed(nightTick, NIGHT_CHECK_MS)
@@ -76,6 +77,7 @@ class CarAppMapActivity : ComponentActivity() {
         connection?.release()
         connection = null
         runtime.stopLocation()
+        runtime.stopDrivingWatch()
         nightHandler.removeCallbacks(nightTick)
         CarNight.removeListener(nightListener)
         CarAppGuidance.onTrip(null, null)

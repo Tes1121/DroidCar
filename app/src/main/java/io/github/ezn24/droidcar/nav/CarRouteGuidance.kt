@@ -303,6 +303,17 @@ object CarRouteGuidance {
                 state = RouteGuidanceUpdate.ROUTE_SET,
                 maneuverState = maneuverStateOf(info),
                 currentRoad = info.currentRoad,
+                // Destination name (0x5201 param 4, documented in RouteGuidanceUpdate): only behind the
+                // experimental toggle, default off; the name itself is never logged.
+                destination =
+                    if (VirtualLauncher.appContext()?.let {
+                            io.github.ezn24.droidcar.launcher.settings.DisplayPrefs.destinationSharingExperimental(it)
+                        } == true
+                    ) {
+                        info.destination
+                    } else {
+                        ""
+                    },
                 etaEpochSeconds = info.etaEpochSeconds,
                 timeRemainingSeconds = info.timeRemainingSeconds,
                 remaining = info.remaining,

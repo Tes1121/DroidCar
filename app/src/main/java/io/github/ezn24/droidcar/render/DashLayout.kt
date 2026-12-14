@@ -4,17 +4,24 @@ package io.github.ezn24.droidcar.render
  * Dashboard layout (2026-11-17). "Where the dock is" and "how map/media are split" used to be expressed by the single
  * `dockAtBottom` (portrait head unit = dock at bottom + top/bottom split); narrow screens need the two combined independently:
  *
- * | Layout        | dock   | split              | Use                                   |
- * |---------------|--------|----------------|------------------------------|
- * | SIDE_BY_SIDE  | left   | map left, media right | wide (1920x720, 1280x488)          |
- * | DOCK_BOTTOM   | bottom | map left, media right | narrow landscape, Android Auto style |
- * | PORTRAIT      | bottom | map top, media bottom | portrait head unit (preference ignored) |
+ * | Layout            | dock   | split              | Use                                   |
+ * |-------------------|--------|--------------------|---------------------------------------|
+ * | SIDE_BY_SIDE      | left   | map left, media right | wide (1920x720, 1280x488)          |
+ * | SIDE_BY_SIDE_RIGHT| right  | map left, media right | right-hand-drive cars (guide p.37) |
+ * | DOCK_BOTTOM       | bottom | map left, media right | narrow landscape, Android Auto style |
+ * | PORTRAIT          | bottom | map top, media bottom | portrait head unit (preference ignored) |
+ *
+ * The dock side is a per-car setting (`DisplayPrefs.dockOnRight`); it only moves a side dock. A bottom
+ * dock (narrow default, portrait) is unaffected, so on a narrow car the side choice takes effect when
+ * the layout is side-by-side.
  */
 enum class DashLayout(
     val dockAtBottom: Boolean,
     val splitVertical: Boolean,
+    val dockOnRight: Boolean = false,
 ) {
     SIDE_BY_SIDE(dockAtBottom = false, splitVertical = false),
+    SIDE_BY_SIDE_RIGHT(dockAtBottom = false, splitVertical = false, dockOnRight = true),
     DOCK_BOTTOM(dockAtBottom = true, splitVertical = false),
     PORTRAIT(dockAtBottom = true, splitVertical = true),
     ;
@@ -47,17 +54,20 @@ enum class DashLayout(
          * preference **applies only to narrow landscape**
          * (2026-11-17 user request: wide screens keep the default); a portrait head unit is always [PORTRAIT];
          * narrow screens default to dock at bottom,
-         * and only an explicit "side by side" choice splits left/right.
+         * and only an explicit "side by side" choice splits left/right. [dockOnRight] applies to every
+         * side-dock result, wide screens included (right-hand-drive cars are wide too).
          */
         fun resolve(
             pref: String,
             canvasWidth: Int,
             canvasHeight: Int,
+            dockOnRight: Boolean = false,
         ): DashLayout {
             if (canvasHeight > canvasWidth) return PORTRAIT
-            if (!isNarrow(canvasWidth, canvasHeight)) return SIDE_BY_SIDE
+            val side = if (dockOnRight) SIDE_BY_SIDE_RIGHT else SIDE_BY_SIDE
+            if (!isNarrow(canvasWidth, canvasHeight)) return side
             return when (pref) {
-                PREF_SIDE -> SIDE_BY_SIDE
+                PREF_SIDE -> side
                 else -> DOCK_BOTTOM
             }
         }

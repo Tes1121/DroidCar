@@ -119,6 +119,16 @@ class DisplayPanelFragment : SettingsPanelFragment() {
                 layoutValue.text = layoutNames[index]
             }
         }
+        // Map share of the split (default 75% = 3:1, per car); persisted on release so the live
+        // relayout rebuilds the car screen once, like the dock width slider
+        Ios.sliderRow(
+            dash,
+            getString(R.string.dashboard_split),
+            steps = DisplayPrefs.SPLIT_MAX - DisplayPrefs.SPLIT_MIN,
+            progress = DisplayPrefs.dashboardSplitPercent(ctx) - DisplayPrefs.SPLIT_MIN,
+            format = { val map = DisplayPrefs.SPLIT_MIN + it; "$map% : ${100 - map}%" },
+            onStop = { DisplayPrefs.setDashboardSplitPercent(ctx, DisplayPrefs.SPLIT_MIN + it) },
+        )
         Ios.switchRow(
             dash,
             getString(R.string.swap_dashboard_panes),
@@ -129,6 +139,78 @@ class DisplayPanelFragment : SettingsPanelFragment() {
         Ios.switchRow(dash, getString(R.string.chat_mode), ChatMode.enabled(ctx), icon = R.drawable.ic_chat, tile = R.color.ios_green) {
             ChatMode.setEnabled(ctx, it)
         }
+        // CarPlay guide phases: dock side (per car), glance strip, driving safety, EV, audio/voice.
+        val dockSideNames = arrayOf(getString(R.string.dock_side_left), getString(R.string.dock_side_right))
+        val dockSideValue =
+            Ios.valueAccessory(ctx, dockSideNames[if (DisplayPrefs.dockOnRight(ctx)) 1 else 0])
+        Ios.row(
+            dash,
+            getString(R.string.dock_side),
+            icon = R.drawable.ic_dock_dashboard,
+            tile = R.color.ios_indigo,
+            accessory = dockSideValue,
+        ) {
+            choose(getString(R.string.dock_side), dockSideNames, if (DisplayPrefs.dockOnRight(ctx)) 1 else 0) { index ->
+                DisplayPrefs.setDockSide(ctx, if (index == 1) DisplayPrefs.DOCK_SIDE_RIGHT else DisplayPrefs.DOCK_SIDE_LEFT)
+                dockSideValue.text = dockSideNames[index]
+            }
+        }
+        Ios.switchRow(
+            dash,
+            getString(R.string.glance_strip),
+            DisplayPrefs.glanceStrip(ctx),
+            icon = R.drawable.ic_dot,
+            tile = R.color.ios_indigo,
+        ) {
+            DisplayPrefs.setGlanceStrip(ctx, it)
+        }
+        Ios.switchRow(
+            dash,
+            getString(R.string.driving_restrictions),
+            DisplayPrefs.drivingRestrictions(ctx),
+            icon = R.drawable.ic_power,
+            tile = R.color.ios_red,
+        ) { DisplayPrefs.setDrivingRestrictions(ctx, it) }
+        Ios.switchRow(
+            dash,
+            getString(R.string.redact_notif_driving),
+            DisplayPrefs.redactNotificationsWhileDriving(ctx),
+            icon = R.drawable.ic_bell,
+            tile = R.color.ios_red,
+        ) { DisplayPrefs.setRedactNotificationsWhileDriving(ctx, it) }
+        Ios.switchRow(
+            dash,
+            getString(R.string.notif_policy_driving),
+            DisplayPrefs.notificationPolicyWhileDriving(ctx),
+            icon = R.drawable.ic_bell,
+            tile = R.color.ios_red,
+        ) { DisplayPrefs.setNotificationPolicyWhileDriving(ctx, it) }
+        Ios.row(dash, getString(R.string.ev_charging), icon = R.drawable.ic_dock_home, tile = R.color.ios_green) {
+            io.github.ezn24.droidcar.nav.EvCharging.open(ctx)
+        }
+        Ios.switchRow(
+            dash,
+            getString(R.string.destination_sharing),
+            DisplayPrefs.destinationSharingExperimental(ctx),
+            icon = R.drawable.ic_swap,
+            tile = R.color.ios_indigo,
+        ) { DisplayPrefs.setDestinationSharingExperimental(ctx, it) }
+        Ios.switchRow(
+            dash,
+            getString(R.string.audio_ducking),
+            DisplayPrefs.audioDucking(ctx),
+            icon = R.drawable.ic_music,
+            tile = R.color.ios_purple,
+        ) {
+            DisplayPrefs.setAudioDucking(ctx, it)
+        }
+        Ios.switchRow(
+            dash,
+            getString(R.string.voice_control_screen),
+            DisplayPrefs.voiceControlScreen(ctx),
+            icon = R.drawable.ic_sparkle,
+            tile = R.color.ios_purple,
+        ) { DisplayPrefs.setVoiceControlScreen(ctx, it) }
         val notifValue = Ios.valueAccessory(ctx, notificationAppsText())
         Ios.row(dash, getString(R.string.notif_apps), icon = R.drawable.ic_bell, tile = R.color.ios_red, accessory = notifValue) {
             io.github.ezn24.droidcar.util.Bg.run("notif-apps-scan") {

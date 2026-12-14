@@ -5,6 +5,8 @@
  */
 package io.github.ezn24.droidcar.phone
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -1151,6 +1153,19 @@ internal fun DashboardSettings(model: PhoneUiModel) {
     val layoutNames = listOf(stringResource(R.string.dash_layout_side), stringResource(R.string.dash_layout_dock_bottom))
     var layout by remember { mutableIntStateOf(layoutKeys.indexOf(DisplayPrefs.dashboardLayout(context)).coerceAtLeast(0)) }
     var swapped by remember { mutableStateOf(previewSwapped(context)) }
+    var dockDialog by remember { mutableStateOf(false) }
+    var dockRight by remember { mutableStateOf(DisplayPrefs.dockOnRight(context)) }
+    var glance by remember { mutableStateOf(DisplayPrefs.glanceStrip(context)) }
+    var driving by remember { mutableStateOf(DisplayPrefs.drivingRestrictions(context)) }
+    var redact by remember { mutableStateOf(DisplayPrefs.redactNotificationsWhileDriving(context)) }
+    var notifPolicy by remember { mutableStateOf(DisplayPrefs.notificationPolicyWhileDriving(context)) }
+    var ducking by remember { mutableStateOf(DisplayPrefs.audioDucking(context)) }
+    var voiceScreen by remember { mutableStateOf(DisplayPrefs.voiceControlScreen(context)) }
+    var destinationSharing by remember { mutableStateOf(DisplayPrefs.destinationSharingExperimental(context)) }
+    // Driving restrictions need GPS speed; ask for the (already declared) location permission on enable
+    val locationPermission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    var split by remember { mutableFloatStateOf(DisplayPrefs.dashboardSplitPercent(context).toFloat()) }
     Column {
         CarPreview(
             Modifier.padding(bottom = Defaults.SpaceMedium),
@@ -1158,7 +1173,9 @@ internal fun DashboardSettings(model: PhoneUiModel) {
             dockScrim = DockPrefs.scrimOpacity(context),
             dockBlur = DockPrefs.blur(context),
             layoutPref = layoutKeys[layout],
+            splitPercent = snapTo(split, DisplayPrefs.SPLIT_MIN, DisplayPrefs.SPLIT_STEP),
             swapped = swapped,
+            dockOnRight = dockRight,
             dotPercent = AssistiveDot.sizePercent(context),
         )
         SettingsGroup(
@@ -1169,10 +1186,98 @@ internal fun DashboardSettings(model: PhoneUiModel) {
                     }, s, icon = R.drawable.ic_dock_dashboard, subtitle = stringResource(R.string.dash_layout_note))
                 },
                 { s ->
+                    SettingsSliderItem(
+                        title = stringResource(R.string.dashboard_split),
+                        subtitle = stringResource(R.string.dashboard_split_note),
+                        icon = R.drawable.ic_dock_dashboard,
+                        value = split,
+                        range = DisplayPrefs.SPLIT_MIN.toFloat()..DisplayPrefs.SPLIT_MAX.toFloat(),
+                        steps = (DisplayPrefs.SPLIT_MAX - DisplayPrefs.SPLIT_MIN) / DisplayPrefs.SPLIT_STEP - 1,
+                        valueText =
+                            snapTo(split, DisplayPrefs.SPLIT_MIN, DisplayPrefs.SPLIT_STEP).let { "$it% : ${100 - it}%" },
+                        onChange = { split = it },
+                        onFinished = {
+                            DisplayPrefs.setDashboardSplitPercent(
+                                context,
+                                snapTo(split, DisplayPrefs.SPLIT_MIN, DisplayPrefs.SPLIT_STEP),
+                            )
+                        },
+                        shape = s,
+                    )
+                },
+                { s ->
                     SettingsSwitchItem(stringResource(R.string.swap_dashboard_panes), swapped, {
                         swapped = it
                         VirtualLauncher.setDashboardPanesSwapped(context, it)
                     }, shape = s, icon = R.drawable.ic_swap, subtitle = stringResource(R.string.dashboard_layout_note))
+                },
+                { s ->
+                    SettingsValueItem(
+                        stringResource(R.string.dock_side),
+                        stringResource(if (dockRight) R.string.dock_side_right else R.string.dock_side_left),
+                        { dockDialog = true },
+                        s,
+                        icon = R.drawable.ic_dock_dashboard,
+                        subtitle = stringResource(R.string.dock_side_note),
+                    )
+                },
+                { s ->
+                    SettingsSwitchItem(stringResource(R.string.glance_strip), glance, {
+                        glance = it
+                        DisplayPrefs.setGlanceStrip(context, it)
+                    }, shape = s, icon = R.drawable.ic_dot, subtitle = stringResource(R.string.glance_strip_note))
+                },
+                { s ->
+                    SettingsSwitchItem(stringResource(R.string.driving_restrictions), driving, {
+                        driving = it
+                        DisplayPrefs.setDrivingRestrictions(context, it)
+                        if (it &&
+                            context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) !=
+                            android.content.pm.PackageManager.PERMISSION_GRANTED
+                        ) {
+                            locationPermission.launch(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                        }
+                    }, shape = s, icon = R.drawable.ic_power, subtitle = stringResource(R.string.driving_restrictions_note))
+                },
+                { s ->
+                    SettingsSwitchItem(stringResource(R.string.redact_notif_driving), redact, {
+                        redact = it
+                        DisplayPrefs.setRedactNotificationsWhileDriving(context, it)
+                    }, shape = s, icon = R.drawable.ic_bell)
+                },
+                { s ->
+                    SettingsSwitchItem(stringResource(R.string.notif_policy_driving), notifPolicy, {
+                        notifPolicy = it
+                        DisplayPrefs.setNotificationPolicyWhileDriving(context, it)
+                    }, shape = s, icon = R.drawable.ic_bell)
+                },
+                { s ->
+                    SettingsValueItem(
+                        stringResource(R.string.ev_charging),
+                        "",
+                        { io.github.ezn24.droidcar.nav.EvCharging.open(context) },
+                        s,
+                        icon = R.drawable.ic_dock_home,
+                        subtitle = stringResource(R.string.ev_charging_note),
+                    )
+                },
+                { s ->
+                    SettingsSwitchItem(stringResource(R.string.destination_sharing), destinationSharing, {
+                        destinationSharing = it
+                        DisplayPrefs.setDestinationSharingExperimental(context, it)
+                    }, shape = s, icon = R.drawable.ic_swap, subtitle = stringResource(R.string.destination_sharing_note))
+                },
+                { s ->
+                    SettingsSwitchItem(stringResource(R.string.audio_ducking), ducking, {
+                        ducking = it
+                        DisplayPrefs.setAudioDucking(context, it)
+                    }, shape = s, icon = R.drawable.ic_music)
+                },
+                { s ->
+                    SettingsSwitchItem(stringResource(R.string.voice_control_screen), voiceScreen, {
+                        voiceScreen = it
+                        DisplayPrefs.setVoiceControlScreen(context, it)
+                    }, shape = s, icon = R.drawable.ic_sparkle)
                 },
             ),
         )
@@ -1181,6 +1286,17 @@ internal fun DashboardSettings(model: PhoneUiModel) {
         ChoiceDialog(stringResource(R.string.dash_layout), layoutNames, layout, { dialog = false }) { i ->
             layout = i
             DisplayPrefs.setDashboardLayout(context, layoutKeys[i])
+        }
+    }
+    if (dockDialog) {
+        ChoiceDialog(
+            stringResource(R.string.dock_side),
+            listOf(stringResource(R.string.dock_side_left), stringResource(R.string.dock_side_right)),
+            if (dockRight) 1 else 0,
+            { dockDialog = false },
+        ) { i ->
+            dockRight = i == 1
+            DisplayPrefs.setDockSide(context, if (dockRight) DisplayPrefs.DOCK_SIDE_RIGHT else DisplayPrefs.DOCK_SIDE_LEFT)
         }
     }
 }

@@ -46,13 +46,13 @@ import io.github.ezn24.droidcar.ui.WallpaperStore
 
 /**
  * The car screen in miniature for settings that change how it looks (user request 2026-12-07), drawn with the same
- * geometry the launcher uses (`VirtualLauncher.attach`, `dashSplitFractionFor`, `DashMetrics`; the first version used
+ * geometry the launcher uses (`VirtualLauncher.attach`, the dashboard split setting, `DashMetrics`; the first version used
  * rough fractions and looked off, user 2026-12-07):
  * - canvas = the car currently connected, else the last car's (saved at attach), else 1920x720;
  * - layout = [DashLayout.resolve] of the preference and that canvas (a wide car is always side by side);
  * - dock = 48 dp at the dock density (126 px per 540 px of short side) x the width setting, x0.72 at the bottom;
  *   side strip: clock on top, apps, Home at the bottom; bottom bar: Home, apps, clock on the right;
- * - margins 10 px, gap 10 px, corners 24 px per 720 px of short side; map share from the music card's fixed shape;
+ * - margins 10 px, gap 10 px, corners 24 px per 720 px of short side; map share from the split setting (default 75% = 3:1);
  * - the music card and the dock are frosted glass over the wallpaper (the blur setting), the dock tinted by its scrim.
  */
 @Composable
@@ -65,7 +65,11 @@ fun CarPreview(
     dockFloating: Boolean = false,
     /** Dashboard layout preference to show; null = the saved one. */
     layoutPref: String? = null,
+    /** Dashboard map share percent to show while its slider moves; null = the saved one. */
+    splitPercent: Int? = null,
     swapped: Boolean = false,
+    /** Side dock on the right (right-hand drive); null = the saved per-car setting. */
+    dockOnRight: Boolean? = null,
     dotPercent: Int? = null,
     /**
      * Draw the wallpaper with the dock as frosted glass over it (dock and wallpaper pages, where tint and blur are
@@ -90,7 +94,13 @@ fun CarPreview(
     // a 16:9 one, or the choice would never show (user report 2026-12-07)
     val (canvasW, canvasH) =
         if (layoutPref != null && !DashLayout.isNarrow(carW, carH) && carW > carH) 1280 to 720 else carW to carH
-    val layout = DashLayout.resolve(layoutPref ?: DisplayPrefs.dashboardLayout(context), canvasW, canvasH)
+    val layout =
+        DashLayout.resolve(
+            layoutPref ?: DisplayPrefs.dashboardLayout(context),
+            canvasW,
+            canvasH,
+            dockOnRight ?: DisplayPrefs.dockOnRight(context),
+        )
     var wallpaper by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(night, wallpaperKey, showWallpaper) {
         if (!showWallpaper) return@LaunchedEffect
@@ -129,16 +139,15 @@ fun CarPreview(
         if (showWallpaper) backdrop()
 
         // App area and the two dashboard cards
-        val areaX = if (dockBottom) 0.dp else thickness
+        val areaX = if (dockBottom || layout.dockOnRight) 0.dp else thickness
         val areaW = if (dockBottom) w else w - thickness
         val areaH = if (dockBottom) h - thickness else h
         val vertical = layout.splitVertical
         val main = if (vertical) areaH else areaW
         val cross = if (vertical) areaW else areaH
         val usable = main - margin * 2 - gap
-        val mediaLen =
-            (cross - margin * 2) * if (vertical) VirtualLauncher.MEDIA_CARD_ASPECT_PORTRAIT else VirtualLauncher.MEDIA_CARD_ASPECT_LANDSCAPE
-        val fraction = (1f - mediaLen / usable).coerceIn(VirtualLauncher.ADAPTIVE_SPLIT_MIN, VirtualLauncher.ADAPTIVE_SPLIT_MAX)
+        val fraction =
+            DisplayPrefs.clampDashboardSplitPercent(splitPercent ?: DisplayPrefs.dashboardSplitPercent(context)) / 100f
         val mapLen = usable * fraction
         val cardLen = usable - mapLen
         val crossLen = cross - margin * 2
@@ -170,8 +179,10 @@ fun CarPreview(
         val dockRect =
             when {
                 !dockFloating && dockBottom -> arrayOf(0.dp, h - thickness, w, thickness)
+                !dockFloating && layout.dockOnRight -> arrayOf(w - thickness, 0.dp, thickness, h)
                 !dockFloating -> arrayOf(0.dp, 0.dp, thickness, h)
                 dockBottom -> arrayOf(margin, h - thickness, w - margin * 2, thickness - margin)
+                layout.dockOnRight -> arrayOf(w - thickness, margin, thickness - margin, h - margin * 2)
                 else -> arrayOf(margin, margin, thickness - margin, h - margin * 2)
             }
         val dockCorner = if (dockFloating) minOf(dockRect[2], dockRect[3]) / 2 else 0.dp

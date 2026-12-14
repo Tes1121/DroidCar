@@ -311,7 +311,7 @@ class DockActivity : AppCompatActivity() {
             if (floating) null else android.graphics.drawable.ColorDrawable(android.graphics.Color.argb(scrimAlpha, 0, 0, 0))
         val panel =
             io.github.ezn24.droidcar.render.DockPanel
-                .rect(scrim.width, scrim.height, barForm, if (floating) 1f else 0f)
+                .rect(scrim.width, scrim.height, barForm, if (floating) 1f else 0f, VirtualLauncher.dockOnRight)
         contentRow()?.let { row ->
             val base =
                 contentPadding

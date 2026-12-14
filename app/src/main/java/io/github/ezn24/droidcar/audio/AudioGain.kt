@@ -28,6 +28,10 @@ object AudioGain {
 
     @Volatile private var guidanceQ15 = 32768
 
+    /** Duck multiplier from AudioDuckPolicy (call / assistant priority), applied on top of media level. */
+    @Volatile
+    var duckQ15 = 32768
+
     private val listeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
     fun load(context: Context) {
@@ -92,7 +96,7 @@ object AudioGain {
         offset: Int,
         length: Int,
         bigEndian: Boolean = false,
-    ) = scale(pcm, offset, length, mediaQ15, bigEndian)
+    ) = scale(pcm, offset, length, (mediaQ15.toLong() * duckQ15 / 32768).toInt(), bigEndian)
 
     fun applyGuidance(
         pcm: ByteArray,

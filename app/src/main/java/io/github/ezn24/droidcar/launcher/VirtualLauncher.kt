@@ -96,42 +96,13 @@ object VirtualLauncher {
     // ---- Fixed dashboard split (old geometry helper interface kept for compatible coordinate calls) ----
     // Ratio = tile main-axis length over the "usable length" (app-area main axis - end margins - handle width).
 
-    /** Map/media ratio at the 1920x720 baseline (3:1); other resolutions adapt via [dashSplitFractionFor]. */
+    /**
+     * Map share of the dashboard split before a session reads the setting: the 3:1 default
+     * ([DisplayPrefs.SPLIT_DEFAULT] percent; the media pane takes the rest). The user-adjustable
+     * per-car slider replaced the adaptive media-card-shape ratio on 2026-12-14, so the split is the
+     * same fraction on every canvas shape (portrait: the map's share of the height).
+     */
     const val DASH_SPLIT_DEFAULT_FRACTION = 3f / 4f
-
-    /**
-     * Target media-card "aspect ratio" (landscape = media card width / card height). Taken from the actual shape of 3:1 at 1920x720
-     * (424/688 ~ 0.62) - the media card keeps this shape and the map takes the remaining width. On a portrait head unit the media card is
-     * below,
-     * and the target is "card height / card width".
-     */
-    const val MEDIA_CARD_ASPECT_LANDSCAPE = 0.62f
-    const val MEDIA_CARD_ASPECT_PORTRAIT = 0.28f
-
-    /**
-     * Clamp of the adaptive ratio: map at least half, at most 80% (an ultra-wide screen must not shrink the media card into a thin strip).
-     */
-    const val ADAPTIVE_SPLIT_MIN = 0.55f
-    const val ADAPTIVE_SPLIT_MAX = 0.8f
-
-    /**
-     * Computes the map/media split ratio from the app-area size (pure function, pinned by unit tests): the media card keeps a fixed shape,
-     * the map takes the rest. 1920x720 -> ~0.75 (same as the old 3:1); 16:9 (e.g. 1280x720) -> ~0.61;
-     * ultra-wide capped at 0.8; narrow screens not below 0.55.
-     *
-     * @param mainLen split main-axis length (landscape = app-area width, portrait = app-area height)
-     * @param crossLen the other axis length (landscape = app-area height, portrait = app-area width)
-     */
-    fun dashSplitFractionFor(
-        mainLen: Int,
-        crossLen: Int,
-        portrait: Boolean,
-    ): Float {
-        val usable = (mainLen - CARD_MARGIN_PX * 2 - DASH_GAP_PX).coerceAtLeast(1f)
-        val cardCross = (crossLen - CARD_MARGIN_PX * 2).coerceAtLeast(1)
-        val mediaLen = cardCross * if (portrait) MEDIA_CARD_ASPECT_PORTRAIT else MEDIA_CARD_ASPECT_LANDSCAPE
-        return (1f - mediaLen / usable).coerceIn(ADAPTIVE_SPLIT_MIN, ADAPTIVE_SPLIT_MAX)
-    }
 
     /**
      * Thickness factor of the bottom dock relative to the side bar (side bar width ~ 23% of canvas short side, bottom bar takes
@@ -262,6 +233,11 @@ object VirtualLauncher {
      */
     @Volatile
     var dockAtBottom: Boolean = false
+        private set
+
+    /** Side dock on the right (right-hand-drive cars, per-car setting); false = left. Bottom dock unaffected. */
+    @Volatile
+    var dockOnRight: Boolean = false
         private set
 
     /** Map on top, media below (portrait head unit / music-bar layout); false = side-by-side split. */
@@ -397,6 +373,7 @@ object VirtualLauncher {
             dashSplitPos,
             splitVertical,
             dashboardPanesSwapped,
+            dockOnRight,
         )
 
     /** Switches the foreground task on the same map display, keeping this selection; does not change the persisted default map. */
@@ -432,6 +409,7 @@ object VirtualLauncher {
             dashSplitPos,
             splitVertical,
             dashboardPanesSwapped,
+            dockOnRight,
         )
 
     fun mediaAppBounds(): io.github.ezn24.droidcar.render.PaneBounds = mediaPaneBounds()
@@ -611,9 +589,39 @@ object VirtualLauncher {
         notifyMapLayout()
     }
 
+    /**
+     * Park gate (CarPlay guide phase 1): while driving, video/game/social/chat apps do not launch from
+     * the car; a glanceable card explains instead. Maps, music, DroidCar itself and user-allowlisted
+     * apps pass. Returns true when the launch must stop here.
+     */
+    private fun parkGateBlocks(component: ComponentName): Boolean {
+        val ctx = appContextRef ?: return false
+        if (!io.github.ezn24.droidcar.safety.DrivingState.driving) return false
+        val pkg = component.packageName
+        val category =
+            runCatching { ctx.packageManager.getApplicationInfo(pkg, 0).category }
+                .getOrDefault(android.content.pm.ApplicationInfo.CATEGORY_UNDEFINED)
+        val decision =
+            io.github.ezn24.droidcar.safety.AppGatePolicy.decide(
+                packageName = pkg,
+                category = category,
+                isMap = isMapPackage(pkg),
+                isMusic = isMusicApp(ctx, pkg),
+                isOwnPackage = pkg == ctx.packageName,
+                driving = true,
+                restrictionsEnabled = DisplayPrefs.drivingRestrictions(ctx),
+                userAllowed = DisplayPrefs.drivingAllowedApps(ctx),
+            )
+        if (decision != io.github.ezn24.droidcar.safety.GateDecision.BLOCK_PARKED) return false
+        logSink?.invoke("SAFETY: park gate blocked $pkg while driving")
+        io.github.ezn24.droidcar.safety.ParkedGateCard.show(ctx)
+        return true
+    }
+
     /** Launch only on the separate media display; do not toggle the fullscreen-app state, do not move map or desktop tasks. */
     @Synchronized
     fun launchMediaApp(component: ComponentName): Boolean {
+        if (parkGateBlocks(component)) return false
         val target = mediaDisplayId
         if (target < 0) {
             logSink?.invoke("MEDIA: media display unavailable, keeping the music card")
@@ -1055,11 +1063,15 @@ object VirtualLauncher {
         logSink?.invoke("LAUNCHER: supersampled display ${if (wide) "full width (desktop)" else "app area (app)"} -> ${w}x$h")
     }
 
-    /** Stream x of [displayId]'s left edge: 0 for the full-width supersampled display, the dock width for other app displays. */
+    /**
+     * Stream x of [displayId]'s left edge: 0 for the full-width supersampled display (it spans under the
+     * dock on either side) and for app displays beside a right dock; the dock width beside a left dock.
+     */
     fun displayOriginX(displayId: Int): Int =
         when {
             dockAtBottom -> 0
             hiFullWidth && displayId >= 0 && displayId == appHiDisplayId -> 0
+            dockOnRight -> 0
             else -> dockWidthPx
         }
 
@@ -1085,7 +1097,7 @@ object VirtualLauncher {
         val background = attrs.getColor(0, android.graphics.Color.BLACK)
         attrs.recycle()
         activity.window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background))
-        activity.window.decorView.setPadding(inset, 0, 0, 0)
+        if (dockOnRight) activity.window.decorView.setPadding(0, 0, inset, 0) else activity.window.decorView.setPadding(inset, 0, 0, 0)
     }
 
     fun gridScale(): Float = if (gridDisplayId >= 0 && gridDisplayId == appHiDisplayId) hiScale else 1f
@@ -1107,10 +1119,10 @@ object VirtualLauncher {
     /** Rectangle of the app area in the output picture (origin at top) - used to position overlay cards. */
     fun appAreaRect(): RectF? {
         if (streamWidthPx <= 0 || streamHeightPx <= 0) return null
-        return if (dockAtBottom) {
-            RectF(0f, 0f, streamWidthPx.toFloat(), appHeightPx.toFloat())
-        } else {
-            RectF(dockWidthPx.toFloat(), 0f, streamWidthPx.toFloat(), streamHeightPx.toFloat())
+        return when {
+            dockAtBottom -> RectF(0f, 0f, streamWidthPx.toFloat(), appHeightPx.toFloat())
+            dockOnRight -> RectF(0f, 0f, (streamWidthPx - dockWidthPx).toFloat(), streamHeightPx.toFloat())
+            else -> RectF(dockWidthPx.toFloat(), 0f, streamWidthPx.toFloat(), streamHeightPx.toFloat())
         }
     }
 
@@ -1261,6 +1273,10 @@ object VirtualLauncher {
 
     fun setAssistiveDot(card: OverlayCard?) {
         composer?.assistiveDot = card
+    }
+
+    fun setGlanceCard(card: OverlayCard?) {
+        composer?.glanceCard = card
     }
 
     fun isNotificationOverlayVisible(): Boolean = hintOverlay == null && miniPlayerOverlay == null && notificationOverlay != null
@@ -1442,7 +1458,7 @@ object VirtualLauncher {
         // it from being squeezed out on extreme canvases. Density lower bound 120 so the ROM does not reject an abnormal density.
         // Layout: dock position and split direction (narrow landscape can choose the music-bar / bottom-dock layout; portrait head units
         // are fixed)
-        val layout = DashLayout.resolve(DisplayPrefs.dashboardLayout(context), totalWidth, totalHeight)
+        val layout = DashLayout.resolve(DisplayPrefs.dashboardLayout(context), totalWidth, totalHeight, DisplayPrefs.dockOnRight(context))
         dashLayout = layout
         splitVertical = layout.splitVertical
         // The bottom dock is thinner than the side bar (Android Auto style): thickness is multiplied with the dock display
@@ -1455,6 +1471,7 @@ object VirtualLauncher {
         val dockDensityDpi = (densityDpi * dockScale).toInt().coerceAtLeast(120)
         // Head-unit orientation decides dock position: landscape -> left vertical strip; portrait -> bottom bar (user request 2026-10-11)
         dockAtBottom = layout.dockAtBottom
+        dockOnRight = layout.dockOnRight
         // Layout scale must precede all geometry derivation (margins / gap / corner radius all follow it)
         DashMetrics.configure(totalWidth, totalHeight)
         streamWidthPx = totalWidth
@@ -1488,15 +1505,11 @@ object VirtualLauncher {
             (appWidth / LETTERBOX_TARGET_DP * 160f).toInt().coerceIn(160, 640)
         // Map display: created at the full app-area size, dynamically resized between split / fullscreen (see resizeMapDisplay).
         // Tile size = SPLIT draw rectangle; the margin uniformly uses the contract value CARD_MARGIN_PX (do not hard-code numbers again).
-        // The ratio adapts to the app-area shape ([dashSplitFractionFor], 3:1 at 1920x720); the old
-        // drag ratio is ignored. Geometry derivation is centralized in the [dashSplitGeom] pure function (unit tests pin four-way
-        // consistency).
+        // The ratio is the user's per-car setting (default 75% = 3:1 on every canvas shape, portrait
+        // included: the map's share of the height). Geometry derivation is centralized in the
+        // [dashSplitGeom] pure function (unit tests pin four-way consistency).
         // Tile main-axis length (landscape = width, portrait = height) = ratio x usable length.
-        dashSplitFraction =
-            when {
-                splitVertical -> dashSplitFractionFor(appHeightPx, appWidth, portrait = true)
-                else -> dashSplitFractionFor(appWidth, appHeightPx, portrait = false)
-            }
+        dashSplitFraction = DisplayPrefs.dashboardSplitPercent(context) / 100f
         log(
             "LAUNCHER: dashboard layout canvas=${totalWidth}x$totalHeight layout=$layout scale=${"%.2f".format(DashMetrics.scale)} " +
                 "map ratio=${"%.2f".format(dashSplitFraction)}",
@@ -1513,7 +1526,7 @@ object VirtualLauncher {
             mapTileHeight = appHeightPx - CARD_MARGIN_PX * 2
             // Side-by-side split: the app area starts at the dock's right edge; with the dock at the bottom the x origin is the stream
             // origin
-            dashSplitPos = geom.splitCenter + if (dockAtBottom) 0 else dockWidthPx
+            dashSplitPos = geom.splitCenter + if (dockAtBottom || dockOnRight) 0 else dockWidthPx
         }
         // Density choice for the landscape app display (calibrated by measurement 2026-10-11):
         // portrait-locked apps (e.g. Toutiao) are letterboxed into a narrow window on a landscape display; the window's logical width
@@ -1581,7 +1594,7 @@ object VirtualLauncher {
         val useTrusted = svc != null
         log("LAUNCHER: virtual-display mode=${if (useTrusted) "trusted (shell)" else "app-side (fallback)"}")
 
-        val composer = DualDisplayComposer(encoderSurface, totalWidth, totalHeight, dockAtBottom, splitVertical)
+        val composer = DualDisplayComposer(encoderSurface, totalWidth, totalHeight, dockAtBottom, splitVertical, dockOnRight)
         composer.hiFullWidth = hiFullWidth
         // The frame rate negotiated with the head unit for this session (SessionController.activeTargetFps)
         composer.targetFps =
@@ -1940,6 +1953,10 @@ object VirtualLauncher {
             io.github.ezn24.droidcar.assist.AssistOverlayController
                 .start(context, log)
             AssistiveDot.attach(context)
+            io.github.ezn24.droidcar.safety.DrivingState.start(context)
+            io.github.ezn24.droidcar.dashboard.GlanceStripController.start(context)
+            io.github.ezn24.droidcar.audio.AudioDuckController.start(context)
+            io.github.ezn24.droidcar.assist.VoiceControlScreen.start(context)
             dockOk && gridOk
         } catch (error: IllegalStateException) {
             log("LAUNCHER: GL compositor failed to start - ${error.message}")
@@ -2118,6 +2135,10 @@ object VirtualLauncher {
         lastAttach = null
         mapWatchGeneration.incrementAndGet()
         AssistiveDot.detach()
+        io.github.ezn24.droidcar.safety.DrivingState.stop()
+        io.github.ezn24.droidcar.dashboard.GlanceStripController.stop()
+        io.github.ezn24.droidcar.audio.AudioDuckController.stop()
+        io.github.ezn24.droidcar.assist.VoiceControlScreen.stop()
         io.github.ezn24.droidcar.assist.AssistOverlayController
             .stop()
         io.github.ezn24.droidcar.notifications.NotificationBannerController
@@ -2282,6 +2303,7 @@ object VirtualLauncher {
         dockHeightPx = 0
         appHeightPx = 0
         dockAtBottom = false
+        dockOnRight = false
         splitVertical = false
         dashLayout = DashLayout.SIDE_BY_SIDE
         hiScale = 1f
@@ -3457,6 +3479,7 @@ object VirtualLauncher {
      */
     fun launchApp(component: ComponentName): Boolean {
         if (appDisplayId < 0) return false
+        if (parkGateBlocks(component)) return false
         // The "force landscape" override at session setup is written asynchronously, and am compat kills the target app immediately:
         // the queue must drain before launching, otherwise the app is killed by the override write right after it starts (seen as a crash
         // / falling back to the phone display).

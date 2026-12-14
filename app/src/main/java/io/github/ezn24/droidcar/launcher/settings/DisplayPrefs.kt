@@ -147,6 +147,43 @@ object DisplayPrefs {
             .getString("dashboardLayout", io.github.ezn24.droidcar.render.DashLayout.PREF_DOCK_BOTTOM)
             ?: io.github.ezn24.droidcar.render.DashLayout.PREF_DOCK_BOTTOM
 
+    /**
+     * Dashboard map share in percent of the usable split length (the media pane takes the rest); default 75 =
+     * the 3:1 split on every canvas shape (user decision 2026-12-14, replacing the adaptive ratio that gave
+     * 16:9 head units ~61%). Stored per car (KnownCars.PER_CAR_KEYS). Applies live via requestRelayout, which
+     * is a no-op without a running session; callers persist on slider release, not on every step, so a drag
+     * rebuilds the car screen once.
+     */
+    const val SPLIT_MIN = 50
+    const val SPLIT_MAX = 80
+    const val SPLIT_STEP = 1
+    const val SPLIT_DEFAULT = 75
+
+    /** Pure clamp for [dashboardSplitPercent], pinned by unit tests. */
+    fun clampDashboardSplitPercent(percent: Int): Int = percent.coerceIn(SPLIT_MIN, SPLIT_MAX)
+
+    fun dashboardSplitPercent(context: Context): Int =
+        clampDashboardSplitPercent(
+            context
+                .getSharedPreferences("settings", Context.MODE_PRIVATE)
+                .getInt("dashboard_split_percent", SPLIT_DEFAULT),
+        )
+
+    fun setDashboardSplitPercent(
+        context: Context,
+        percent: Int,
+    ) {
+        val clamped = clampDashboardSplitPercent(percent)
+        if (dashboardSplitPercent(context) == clamped) return
+        context
+            .getSharedPreferences("settings", Context.MODE_PRIVATE)
+            .edit()
+            .putInt("dashboard_split_percent", clamped)
+            .apply()
+        io.github.ezn24.droidcar.launcher.VirtualLauncher
+            .requestRelayout("dashboard split")
+    }
+
     fun setDashboardLayout(
         context: Context,
         value: String,
@@ -370,4 +407,166 @@ object DisplayPrefs {
             .putInt(KEY_MOVE_THROTTLE, ms.coerceIn(0, MOVE_THROTTLE_MAX))
             .apply()
     }
+
+    // ---- CarPlay guide phases (2026-12-14): driving safety, glanceable dashboard, EV, audio/voice ----
+
+    private fun boolPref(
+        context: Context,
+        key: String,
+        default: Boolean,
+    ): Boolean = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(key, default)
+
+    private fun setBoolPref(
+        context: Context,
+        key: String,
+        enabled: Boolean,
+    ) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(key, enabled).apply()
+    }
+
+    /**
+     * Driving restrictions from GPS speed (guide pp.5-8): park-gate video/game/social/chat apps, redact
+     * message banners, shorten car-app lists. Default on; without location permission it fails open and
+     * the settings row says so. Global (driver), not per car.
+     */
+    fun drivingRestrictions(context: Context): Boolean = boolPref(context, "driving_restrictions", true)
+
+    fun setDrivingRestrictions(
+        context: Context,
+        enabled: Boolean,
+    ) = setBoolPref(context, "driving_restrictions", enabled)
+
+    /** Packages the user explicitly allows while driving (overrides the park gate). */
+    fun drivingAllowedApps(context: Context): Set<String> =
+        context
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getStringSet("driving_allowed_apps", emptySet())
+            .orEmpty()
+
+    fun setDrivingAllowedApps(
+        context: Context,
+        packages: Set<String>,
+    ) {
+        context
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putStringSet("driving_allowed_apps", packages)
+            .apply()
+    }
+
+    /** Redact message content in car banners while driving (guide p.51: never show message content). */
+    fun redactNotificationsWhileDriving(context: Context): Boolean = boolPref(context, "redact_notif_driving", true)
+
+    fun setRedactNotificationsWhileDriving(
+        context: Context,
+        enabled: Boolean,
+    ) = setBoolPref(context, "redact_notif_driving", enabled)
+
+    /** Suppress non-driving notification categories while driving (guide pp.51-52 allowed list). */
+    fun notificationPolicyWhileDriving(context: Context): Boolean = boolPref(context, "notif_policy_driving", true)
+
+    fun setNotificationPolicyWhileDriving(
+        context: Context,
+        enabled: Boolean,
+    ) = setBoolPref(context, "notif_policy_driving", enabled)
+
+    const val DOCK_SIDE_LEFT = "left"
+    const val DOCK_SIDE_RIGHT = "right"
+
+    /**
+     * Side-dock side, per car (guide p.37: widgets/dock sit on the driver's side; Thailand is
+     * right-hand drive). Unset defaults to the right for Thai locales, left otherwise. Only the
+     * side dock moves; a bottom dock is unaffected. Applied live via relayout.
+     */
+    fun dockOnRight(context: Context): Boolean {
+        val pref =
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("dock_side", null)
+        val locale = java.util.Locale.getDefault()
+        return resolveDockOnRight(pref, locale.language, locale.country)
+    }
+
+    fun setDockSide(
+        context: Context,
+        side: String,
+    ) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val before = dockOnRight(context)
+        prefs.edit().putString("dock_side", if (side == DOCK_SIDE_RIGHT) DOCK_SIDE_RIGHT else DOCK_SIDE_LEFT).apply()
+        if (dockOnRight(context) != before) {
+            io.github.ezn24.droidcar.launcher.VirtualLauncher.requestRelayout("dock side")
+        }
+    }
+
+    /** Pure dock-side resolution, pinned by unit tests. */
+    fun resolveDockOnRight(
+        pref: String?,
+        language: String,
+        country: String,
+    ): Boolean =
+        when (pref) {
+            DOCK_SIDE_RIGHT -> true
+            DOCK_SIDE_LEFT -> false
+            else -> language.equals("th", ignoreCase = true) || country.equals("TH", ignoreCase = true)
+        }
+
+    /** Glanceable widget / live-activity strip on the dashboard (guide pp.37-42). Default on. */
+    fun glanceStrip(context: Context): Boolean = boolPref(context, "glance_strip", true)
+
+    fun setGlanceStrip(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        setBoolPref(context, "glance_strip", enabled)
+        io.github.ezn24.droidcar.dashboard.GlanceStripController.refresh()
+    }
+
+    /** Preferred app for EV-charging search (package name; empty = system map search). */
+    fun evChargingApp(context: Context): String =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("ev_charging_app", "").orEmpty()
+
+    fun setEvChargingApp(
+        context: Context,
+        packageName: String,
+    ) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString("ev_charging_app", packageName).apply()
+    }
+
+    /** Preferred charging network name appended to the EV search query (free text, may be empty). */
+    fun evChargingNetwork(context: Context): String =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("ev_charging_network", "").orEmpty()
+
+    fun setEvChargingNetwork(
+        context: Context,
+        network: String,
+    ) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString("ev_charging_network", network.trim()).apply()
+    }
+
+    /**
+     * Experimental destination/route sharing to the head unit (guide p.59). Default off: the iAP2
+     * message format is not documented in this repo, so this only enables the internal model + logging
+     * until real-car protocol evidence exists. Never fabricates message IDs.
+     */
+    fun destinationSharingExperimental(context: Context): Boolean = boolPref(context, "destination_sharing_exp", false)
+
+    fun setDestinationSharingExperimental(
+        context: Context,
+        enabled: Boolean,
+    ) = setBoolPref(context, "destination_sharing_exp", enabled)
+
+    /** Duck media under calls / voice prompts (guide pp.27, 55-56 audio priorities). Default on. */
+    fun audioDucking(context: Context): Boolean = boolPref(context, "audio_ducking", true)
+
+    fun setAudioDucking(
+        context: Context,
+        enabled: Boolean,
+    ) = setBoolPref(context, "audio_ducking", enabled)
+
+    /** Voice-control status screen on the car while the assistant listens (guide p.27). Default on. */
+    fun voiceControlScreen(context: Context): Boolean = boolPref(context, "voice_control_screen", true)
+
+    fun setVoiceControlScreen(
+        context: Context,
+        enabled: Boolean,
+    ) = setBoolPref(context, "voice_control_screen", enabled)
 }

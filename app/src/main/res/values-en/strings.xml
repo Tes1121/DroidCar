@@ -118,7 +118,9 @@
     <string name="choose_other_map" formatted="false">Choose another installed app…</string>
     <string name="language" formatted="false">Language</string>
     <string name="follow_system" formatted="false">System default</string>
-    <string name="dashboard_layout_note" formatted="false">The map and media panes keep their 3:1 split.</string>
+    <string name="dashboard_layout_note" formatted="false">The map and media panes split 3:1 by default; adjust with the slider above.</string>
+    <string name="dashboard_split">Dashboard split</string>
+    <string name="dashboard_split_note">Map share of the dashboard split (default 75%, i.e. 3:1), saved per car. During a session the car screen is rebuilt when you release the slider (apps open on the car other than the map close).</string>
     <string name="screen_001" formatted="false">Bluetooth handshake → Join car Wi-Fi → Start CarPlay</string>
     <string name="screen_002" formatted="false">Wallpaper updated</string>
     <string name="screen_003" formatted="false">Could not save</string>
@@ -761,4 +763,31 @@
     <string name="dock_bar_title">Bottom dock</string>
     <string name="dock_clock_place">Clock position</string>
     <string name="dock_icons_place">Status icons position</string>
+    <string name="parked_gate_title">Available when parked</string>
+    <string name="parked_gate_body">Video, game, social and chat apps do not open while driving.</string>
+    <string name="glance_call_ringing">Incoming call</string>
+    <string name="glance_call_active">On a call</string>
+    <string name="glance_eta">ETA %1$s</string>
+    <string name="glance_ready">Ready</string>
+    <string name="glance_navigating">Navigating</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_active">Voice assistant active</string>
+    <string name="voice_hint">Say what you need, or tap the screen to cancel.</string>
+    <string name="dock_side">Side dock position</string>
+    <string name="dock_side_left">Left</string>
+    <string name="dock_side_right">Right (right-hand drive)</string>
+    <string name="dock_side_note">Saved per car; moves the side dock only, a bottom dock is unaffected. Thai defaults to the right.</string>
+    <string name="driving_restrictions">Driving restrictions</string>
+    <string name="driving_restrictions_note">From phone GPS speed: video, game, social and chat apps do not open while driving. Needs location permission; without it nothing is restricted.</string>
+    <string name="redact_notif_driving">Hide message content while driving</string>
+    <string name="notif_policy_driving">Only driving notifications while driving</string>
+    <string name="glance_strip">Dashboard glance strip</string>
+    <string name="glance_strip_note">Clock and date, plus the call, navigation or now playing. One tap opens it.</string>
+    <string name="ev_charging">Find EV charging</string>
+    <string name="ev_charging_note">Search for EV charging stations nearby in your map app.</string>
+    <string name="destination_sharing">Share destination (experimental)</string>
+    <string name="destination_sharing_note">Send the navigation destination name to the head unit (route guidance). Off by default.</string>
+    <string name="audio_ducking">Lower music for calls and voice</string>
+    <string name="voice_control_screen">Voice assistant status screen</string>
+    <string name="carplay_guide_section">Driving safety and glance</string>
 </resources>
