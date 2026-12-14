@@ -70,7 +70,8 @@ class DashLayoutTest {
         DashMetrics.configure(width, height)
         val layout = DashLayout.resolve(DashLayout.PREF_SIDE, width, height)
         assertEquals(DashLayout.PORTRAIT, layout)
-        val dock = (VirtualLauncher.DOCK_WIDTH_DP * (420f * width / 540f) / 160f * VirtualLauncher.BOTTOM_DOCK_FACTOR).toInt()
+        val scale = DashLayout.dockScale(width, height, 100, layout.dockAtBottom)
+        val dock = (VirtualLauncher.DOCK_WIDTH_DP * (420f * width / 540f) / 160f * scale).toInt()
         val appH = height - dock
         val fraction = VirtualLauncher.DASH_SPLIT_DEFAULT_FRACTION
         assertEquals(0.75f, fraction, 0f)
