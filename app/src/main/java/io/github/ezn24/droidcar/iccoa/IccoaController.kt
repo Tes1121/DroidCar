@@ -276,7 +276,7 @@ object IccoaController {
                     }
                     connectingTo?.let { prefs(ctx).edit().putString(KEY_ADDRESS, it.address).apply() }
                     audio =
-                        SystemAudioTap(SAMPLE_RATE, CHANNELS, log) { pcm -> transport?.audio(pcm) }.also { it.start() }
+                        SystemAudioTap(SAMPLE_RATE, CHANNELS, log, onPcm = { pcm -> transport?.audio(pcm) }).also { it.start() }
                     SessionController.maybeAutoPlay(ctx)
                     log("ICCOA: projecting ${w}x$h@${plan.fps} (car asked ${config.width}x${config.height}@${config.fps})")
                 }

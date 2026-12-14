@@ -110,7 +110,7 @@ class SystemAudioTap(
     /** Opens a capture input stream through the injected source or Shizuku service; null when unavailable. */
     private fun openInput(): InputStream? {
         if (openStream != null) {
-            return runCatching { openStream.invoke() }
+            return runCatching { openStream?.invoke() }
                 .onFailure { log("AUDIO: system audio capture unavailable: ${it.message}") }
                 .getOrNull()
         }
@@ -130,7 +130,7 @@ class SystemAudioTap(
     private fun stopCaptureIfOwned(myGen: Long) {
         if (captureGeneration.get() != myGen) return
         if (stopCapture != null) {
-            runCatching { stopCapture.invoke() }
+            runCatching { stopCapture?.invoke() }
         } else {
             runCatching {
                 io.github.ezn24.droidcar.shizuku.CarInputClient.service
