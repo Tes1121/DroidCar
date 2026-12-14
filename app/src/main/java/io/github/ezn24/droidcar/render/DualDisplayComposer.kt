@@ -308,20 +308,25 @@ class DualDisplayComposer(
         /** Blurred backdrop drawn into the frame, with a rounded clip in window coordinates. */
         private val GLASS_FRAGMENT =
             """
+            #ifdef GL_FRAGMENT_PRECISION_HIGH
+            precision highp float;
+            #else
             precision mediump float;
+            #endif
             varying vec2 vTexCoord;
             uniform sampler2D uTexture;
             uniform vec4 uClipRect;
             uniform float uClipRadius;
             uniform float uAlpha;
             void main() {
+                float coverage = 1.0;
                 if (uClipRadius > 0.0) {
                     vec2 p = gl_FragCoord.xy;
                     vec2 r = vec2(uClipRadius);
                     vec2 c = clamp(p, uClipRect.xy + r, uClipRect.zw - r);
-                    if (distance(p, c) > uClipRadius) discard;
+                    coverage = 1.0 - smoothstep(-0.5, 0.5, distance(p, c) - uClipRadius);
                 }
-                gl_FragColor = texture2D(uTexture, vTexCoord) * uAlpha;
+                gl_FragColor = texture2D(uTexture, vTexCoord) * (uAlpha * coverage);
             }
             """.trimIndent()
 
@@ -583,6 +588,9 @@ class DualDisplayComposer(
             wake()
         }
 
+    /** Keep the rounded panel beside full-screen apps on the dedicated side-dock layout. */
+    @Volatile var dedicatedSideDock = false
+
     /** Floating dock option (DockPanel): a pill over the desktop / dashboard, the strip beside a full-screen app. */
     @Volatile
     var dockFloating = false
@@ -632,7 +640,7 @@ class DualDisplayComposer(
     var onDockMorph: ((Float) -> Unit)? = null
 
     private fun retargetFloat() {
-        val target = if (dockFloating && !dockSolid && !dockOwnScreen) 1f else 0f
+        val target = if (dedicatedSideDock || (dockFloating && !dockSolid && !dockOwnScreen)) 1f else 0f
         if (target == (floatPending ?: floatTo)) return
         floatPending = target
         floatPendingSince = android.os.SystemClock.uptimeMillis()
@@ -1646,7 +1654,7 @@ class DualDisplayComposer(
             // Rounded clip in GL window coordinates (origin bottom-left)
             GLES20.glUniform4f(gClipRect, left, outHeight - bottom, right, outHeight - top)
             GLES20.glUniform1f(gClipRadius, radius)
-            if (alpha < 1f) {
+            if (alpha < 1f || radius > 0f) {
                 GLES20.glEnable(GLES20.GL_BLEND)
                 GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
             } else {
@@ -1989,7 +1997,7 @@ class DualDisplayComposer(
             val panelRight = dockLeft + panel.right
             val panelBottom = dockTop + panel.bottom
             val panelRadius = DockPanel.radius(panel, floatK)
-            val solidDock = dockSolid
+            val solidDock = dockSolid || (dedicatedSideDock && glassSigmaPx <= 0f)
             if (dock.hasContent && dockGlass && !solidDock) {
                 // The cached backdrop holds while nothing moves under the dock (only the wallpaper is there at rest): it is
                 // redrawn while a sliding tile passes under it, once more after it settles, and when the full-width desktop

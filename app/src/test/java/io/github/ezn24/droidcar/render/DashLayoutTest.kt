@@ -3,6 +3,7 @@ package io.github.ezn24.droidcar.render
 import io.github.ezn24.droidcar.launcher.VirtualLauncher
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -10,6 +11,22 @@ import org.junit.Test
 class DashLayoutTest {
     @After
     fun reset() = DashMetrics.configure(1920, 720)
+
+    @Test
+    fun tallWideCanvasReservesSpaceForTheSideDockOnEitherSide() {
+        assertTrue(DashLayout.usesDedicatedSideDock(1920, 880))
+        assertFalse(DashLayout.usesDedicatedSideDock(1920, 720))
+
+        val scale = DashLayout.dockScale(1920, 880, 85, atBottom = false)
+        val dockWidth = (48 * (684 / 160f) * scale).toInt()
+        assertEquals(143, dockWidth)
+        for (onRight in listOf(false, true)) {
+            val layout = DashLayout.resolve(DashLayout.PREF_DOCK_BOTTOM, 1920, 880, onRight)
+            assertFalse(layout.dockAtBottom)
+            assertEquals(onRight, layout.dockOnRight)
+            assertEquals(1777, appAreaRight(1920, dockWidth, onRight) - appAreaLeft(dockWidth, onRight))
+        }
+    }
 
     @Test
     fun wideScreensIgnoreThePreference() {

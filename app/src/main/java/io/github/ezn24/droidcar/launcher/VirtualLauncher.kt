@@ -104,12 +104,6 @@ object VirtualLauncher {
      */
     const val DASH_SPLIT_DEFAULT_FRACTION = 3f / 4f
 
-    /**
-     * Thickness factor of the bottom dock relative to the side bar (side bar width ~ 23% of canvas short side, bottom bar takes
-     * 72% of it ~ 17%).
-     */
-    const val BOTTOM_DOCK_FACTOR = 0.72f
-
     /** Canvas of the last car (`settings` prefs), for the settings preview. */
     const val KEY_LAST_CANVAS_W = "last_canvas_w"
     const val KEY_LAST_CANVAS_H = "last_canvas_h"
@@ -999,8 +993,10 @@ object VirtualLauncher {
     /** The floating dock shows as a pill right now (not beside an app, car settings or background apps).
      * Also floats on the CarPlay home screen (desktop) so the sidebar doesn't crowd the app area,
      * giving more room for the iOS keyboard's OK button on tall screens like 1920x880. */
+    fun usesDedicatedSideDock(): Boolean = DashLayout.usesDedicatedSideDock(streamWidthPx, streamHeightPx)
+
     fun dockFloatingNow(): Boolean =
-        appContextRef?.let { DockPrefs.floating(it) } == true && !appInFront && (!ownScreenInFront || desktopInFront)
+        usesDedicatedSideDock() || appContextRef?.let { DockPrefs.floating(it) } == true && !appInFront && (!ownScreenInFront || desktopInFront)
 
     /** A full-screen app or the full-screen map (not the desktop or dashboard) is in front. */
     @Volatile
@@ -1167,8 +1163,9 @@ object VirtualLauncher {
         val percent = DockPrefs.blur(context)
         // Dock design px = stream px x (short side / 540) = DashMetrics.scale x 4/3
         c.glassSigmaPx = glassSigmaPx(percent)
-        c.dockGlass = percent > 0
-        c.dockFloating = DockPrefs.floating(context)
+        c.dedicatedSideDock = usesDedicatedSideDock()
+        c.dockGlass = percent > 0 || c.dedicatedSideDock
+        c.dockFloating = c.dedicatedSideDock || DockPrefs.floating(context)
         c.onDockMorph = { target -> DockActivity.morphTo(target) }
         c.dockTintAlpha = (DockPrefs.scrimOpacity(context) * 255 / 100).coerceIn(0, 255)
         c.slideMarker = slideMarkerActive
@@ -1464,7 +1461,7 @@ object VirtualLauncher {
         splitVertical = layout.splitVertical
         // The bottom dock is thinner than the side bar (Android Auto style): thickness is multiplied with the dock display
         // density, so content shrinks proportionally without overflow
-        val dockScale = DockPrefs.widthPercent(context) / 100f * if (layout.dockAtBottom) BOTTOM_DOCK_FACTOR else 1f
+        val dockScale = DashLayout.dockScale(totalWidth, totalHeight, DockPrefs.widthPercent(context), layout.dockAtBottom)
         val thicknessPx =
             (DOCK_WIDTH_DP * density * dockScale)
                 .toInt()
@@ -1549,7 +1546,8 @@ object VirtualLauncher {
         // Side dock: the supersampled display (it hosts the desktop) also spans the strip under the dock, so the desktop, its
         // pages and the music card can slide under the glass dock and be seen blurred through it (user request 2026-11-26).
         // Its content keeps the app-area layout: the desktop pads its pages by the dock width (see gridContentInsetPx).
-        hiFullWidth = landscapeApp && !dockAtBottom
+        // Android lays out its local keyboard against the virtual display edges, independently of app padding.
+        hiFullWidth = landscapeApp && !dockAtBottom && !usesDedicatedSideDock()
         hiCanBeWide = hiFullWidth
         hiAppWidth = appWidth
         val appHiWidth = ((appWidth + if (hiFullWidth) dockWidthPx else 0) * appScaleFactor).toInt()

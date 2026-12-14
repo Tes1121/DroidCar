@@ -44,6 +44,19 @@ enum class DashLayout(
          */
         const val NARROW_ASPECT = 1.9f
 
+        /** The 1920×880 head unit uses a dedicated side rail and app-only display bounds, including for the IME. */
+        fun usesDedicatedSideDock(width: Int, height: Int): Boolean = width == 1920 && height == 880
+
+        fun dockScale(width: Int, height: Int, widthPercent: Int, atBottom: Boolean): Float {
+            val shapeScale =
+                when {
+                    atBottom -> 0.72f
+                    usesDedicatedSideDock(width, height) -> 0.82f
+                    else -> 1f
+                }
+            return widthPercent / 100f * shapeScale
+        }
+
         fun isNarrow(
             canvasWidth: Int,
             canvasHeight: Int,

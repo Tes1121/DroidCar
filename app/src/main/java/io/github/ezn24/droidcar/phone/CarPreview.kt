@@ -130,7 +130,7 @@ fun CarPreview(
         val margin = px * 10f * metric
         val gap = px * 10f * metric
         val corner = px * 24f * metric
-        val dockScale = dockWidthPercent / 100f * if (layout.dockAtBottom) VirtualLauncher.BOTTOM_DOCK_FACTOR else 1f
+        val dockScale = DashLayout.dockScale(canvasW, canvasH, dockWidthPercent, layout.dockAtBottom)
         val thickness = px * maxOf(126f * short / 540f * dockScale, 80f * dockScale)
         val dockBottom = layout.dockAtBottom
         val glassBlur = (dockBlur / 100f * 12f).dp
@@ -176,22 +176,23 @@ fun CarPreview(
         }
 
         // Dock: the strip, or the floating pill (margin off the screen edges, flush with the app area, round ends)
+        val roundedDock = dockFloating || DashLayout.usesDedicatedSideDock(canvasW, canvasH)
         val dockRect =
             when {
-                !dockFloating && dockBottom -> arrayOf(0.dp, h - thickness, w, thickness)
-                !dockFloating && layout.dockOnRight -> arrayOf(w - thickness, 0.dp, thickness, h)
-                !dockFloating -> arrayOf(0.dp, 0.dp, thickness, h)
+                !roundedDock && dockBottom -> arrayOf(0.dp, h - thickness, w, thickness)
+                !roundedDock && layout.dockOnRight -> arrayOf(w - thickness, 0.dp, thickness, h)
+                !roundedDock -> arrayOf(0.dp, 0.dp, thickness, h)
                 dockBottom -> arrayOf(margin, h - thickness, w - margin * 2, thickness - margin)
                 layout.dockOnRight -> arrayOf(w - thickness, margin, thickness - margin, h - margin * 2)
                 else -> arrayOf(margin, margin, thickness - margin, h - margin * 2)
             }
-        val dockCorner = if (dockFloating) minOf(dockRect[2], dockRect[3]) / 2 else 0.dp
-        val rim = if (dockFloating) Modifier.border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(dockCorner)) else Modifier
+        val dockCorner = if (roundedDock) minOf(dockRect[2], dockRect[3]) / 2 else 0.dp
+        val rim = if (roundedDock) Modifier.border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(dockCorner)) else Modifier
         if (showWallpaper) {
             Glass(dockRect, dockCorner, backdrop, glassBlur, tint = dockScrim / 100f) {
                 DockContent(dockBottom, dockRect[2], dockRect[3], thickness, Color.White)
             }
-            if (dockFloating) {
+            if (roundedDock) {
                 Box(
                     Modifier
                         .offset(dockRect[0], dockRect[1])
