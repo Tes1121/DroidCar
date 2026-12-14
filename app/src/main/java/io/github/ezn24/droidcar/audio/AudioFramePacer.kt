@@ -95,16 +95,18 @@ class AudioFramePacer(
                 val tickNs = threadFrameMs * 1_000_000L
                 var nextSendAt = System.nanoTime()
                 while (running) {
-                    val frame =
+                    val polled =
                         try {
                             queue.poll(200, TimeUnit.MILLISECONDS)
                         } catch (_: InterruptedException) {
                             return@Thread
-                        } ?: run {
-                            // Nothing captured: resync so a later block does not arrive as a burst.
-                            nextSendAt = System.nanoTime()
-                            continue
                         }
+                    if (polled == null) {
+                        // Nothing captured: resync so a later block does not arrive as a burst.
+                        nextSendAt = System.nanoTime()
+                        continue
+                    }
+                    val frame = polled
                     // One frame per frame duration, whatever the capture did
                     val now = System.nanoTime()
                     if (now < nextSendAt) {
@@ -129,18 +131,17 @@ class AudioFramePacer(
                     }
                     var waited = 0L
                     var sent = false
-                    while (running) {
+                    while (running && !sent && waited < MAX_WAIT_MS) {
                         if (send(frame)) {
                             sent = true
-                            break
+                        } else {
+                            try {
+                                Thread.sleep(RETRY_MS)
+                            } catch (_: InterruptedException) {
+                                return@Thread
+                            }
+                            waited += RETRY_MS
                         }
-                        if (waited >= MAX_WAIT_MS) break
-                        try {
-                            Thread.sleep(RETRY_MS)
-                        } catch (_: InterruptedException) {
-                            return@Thread
-                        }
-                        waited += RETRY_MS
                     }
                     if (!sent) {
                         val total = ++droppedLate
