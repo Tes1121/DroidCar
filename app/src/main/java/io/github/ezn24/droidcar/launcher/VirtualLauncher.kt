@@ -936,8 +936,11 @@ object VirtualLauncher {
     @Volatile
     var desktopInFront = false
         set(value) {
+            if (field == value) return
             field = value
             refreshDockSolid()
+            // Floating dock stays as pill on CarPlay home screen (desktop), not strip
+            composer?.dockOwnScreen = ownScreenInFront && !value
         }
 
     /**
@@ -960,6 +963,7 @@ object VirtualLauncher {
      * Car settings or background apps (DroidCar's own screens on the desktop's display) are in front: the dock stays as
      * over the desktop. They counted as full-screen apps, so the dock turned solid (and a floating dock turned back into
      * the strip) on every visit (user report 2026-12-10).
+     * Floating dock stays as pill on CarPlay home screen (desktopInFront=true), only strip on settings/background apps.
      */
     @Volatile
     var ownScreenInFront = false
@@ -967,8 +971,8 @@ object VirtualLauncher {
             if (field == value) return
             field = value
             refreshDockSolid()
-            // A floating dock turns back into the strip over our own screens too (user request 2026-12-10)
-            composer?.dockOwnScreen = value
+            // Floating dock turns back into strip only on own screens (settings/background apps), not on CarPlay home
+            composer?.dockOwnScreen = value && !desktopInFront
             appInFrontListeners.forEach { runCatching { it(appInFront) } }
         }
 
@@ -984,8 +988,10 @@ object VirtualLauncher {
         }
     }
 
-    /** The floating dock shows as a pill right now (not beside an app, car settings or background apps). */
-    fun dockFloatingNow(): Boolean = appContextRef?.let { DockPrefs.floating(it) } == true && !appInFront && !ownScreenInFront
+    /** The floating dock shows as a pill right now (not beside an app, car settings or background apps).
+     * Also floats on the CarPlay home screen (desktop) so the sidebar doesn't crowd the app area,
+     * giving more room for the iOS keyboard's OK button on tall screens like 1920x880. */
+    fun dockFloatingNow(): Boolean = appContextRef?.let { DockPrefs.floating(it) } == true && !appInFront && (!ownScreenInFront || desktopInFront)
 
     /** A full-screen app or the full-screen map (not the desktop or dashboard) is in front. */
     @Volatile

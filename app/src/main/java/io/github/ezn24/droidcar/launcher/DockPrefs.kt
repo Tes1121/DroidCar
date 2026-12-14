@@ -20,16 +20,17 @@ object DockPrefs {
     const val DEFAULT_SCRIM = 20
 
     /**
-     * Bar width scale (50-100, step 5; default 100). Thickness pixels and the dock display density are **multiplied together** -
+     * Bar width scale (50-100, step 5; default 85). Thickness pixels and the dock display density are **multiplied together** -
      * the dp layout of the content is unchanged but rendered into fewer pixels, so the whole dock (icons / clock / text) narrows
      * proportionally.
      * **Takes effect on the next connection only** (the dock virtual display is created with the size/density at session setup,
      * unlike scrim/blur which apply live).
+     * Default 85% (was 100%) fits tall head units like 1920x880 where density scaling makes the dock too wide.
      */
     const val WIDTH_MIN = 50
     const val WIDTH_MAX = 100
     const val WIDTH_STEP = 5
-    const val WIDTH_DEFAULT = 100
+    const val WIDTH_DEFAULT = 85
 
     fun widthPercent(context: Context): Int =
         context
