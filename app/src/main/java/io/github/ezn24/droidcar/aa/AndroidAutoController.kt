@@ -95,6 +95,8 @@ object AndroidAutoController {
     private var server: TcpServer? = null
     private var wirelessThread: Thread? = null
 
+    @Volatile private var sessionWireless = false
+
     /** Which stored certificate the next attempt offers (moves on when a head unit refuses one). */
     @Volatile private var certificateAttempt = 0
 
@@ -113,6 +115,8 @@ object AndroidAutoController {
 
     @Volatile private var encoder: ProjectionEncoder? = null
 
+    @Volatile private var videoBitrate: AaVideoBitrate? = null
+
     @Volatile private var inset: InsetSurface? = null
 
     @Volatile private var source: HiddenDisplaySource? = null
@@ -122,11 +126,24 @@ object AndroidAutoController {
     /** Paces captured audio into the car's ack window (see [AudioFramePacer]). */
     @Volatile private var pacer: AudioFramePacer? = null
 
-    /** Underflows the car reported on any of its audio streams, for the session log. */
-    private val underflows = java.util.concurrent.atomic.AtomicLong(0)
+    private val audioLock = Any()
 
-    /** Last time a non-silent PCM frame went to the car (wall clock); 0 = nothing has played yet. */
+    @Volatile private var audioIdleThread: Thread? = null
+
+    @Volatile private var audioReportThread: Thread? = null
+
+    /** Underflows the car reported on any of its audio streams, for the session log. */
+    private val underflows =
+        java.util.concurrent.atomic
+            .AtomicLong(0)
+
+    /** Last time a non-silent PCM frame went to the car (elapsedRealtime ms); 0 = nothing has played yet. */
     @Volatile private var lastPcmAt = 0L
+
+    /** Last time non-silent PCM arrived from SystemAudioTap (elapsedRealtime ms), even if the ack window temporarily filled. */
+    @Volatile private var lastAudioActivityAt = 0L
+
+    @Volatile private var audioFocusRequested = false
 
     /** Frames [AudioChannel.sendPcm] refused because the car's ack window was full (our copy of droppedChunks). */
     @Volatile private var droppedByUs = 0L
@@ -342,6 +359,7 @@ object AndroidAutoController {
                 aapLog,
                 SessionOptions(sendPings = wireless),
             )
+        sessionWireless = wireless
         session = s
         s.start()
     }
@@ -495,8 +513,12 @@ object AndroidAutoController {
             override fun onUnderflow(channel: AudioChannel) {
                 val total = underflows.incrementAndGet()
                 if (total == 1L || total % UNDERFLOW_LOG_EVERY == 0L) {
+                    val kind =
+                        channel.streamType.name
+                            .removePrefix("AUDIO_STREAM_")
+                            .lowercase()
                     log(
-                        "AA: the car ran out of ${if (channel === media) "media" else "guidance"} audio " +
+                        "AA: the car ran out of $kind audio " +
                             "($total underflows, ${channel.droppedChunks} chunks dropped by us, ${channel.report()})",
                     )
                 }
@@ -548,7 +570,14 @@ object AndroidAutoController {
         io.github.ezn24.droidcar.iccoa.IccoaController
             .stop()
         val (w, h) = resolution(config.codecResolution)
-        val fps = if (config.frameRate == VideoFrameRateType.VIDEO_FPS_60) 60 else 30
+        val carFps = if (config.frameRate == VideoFrameRateType.VIDEO_FPS_60) 60 else 30
+        val fps =
+            minOf(
+                carFps,
+                io.github.ezn24.droidcar.launcher.settings.DisplayPrefs
+                    .fps(ctx)
+                    .coerceIn(24, 60),
+            )
         // The car shows the frame less its margins, centred
         val marginW = config.widthMargin.coerceIn(0, w - 2)
         val marginH = config.heightMargin.coerceIn(0, h - 2)
@@ -556,42 +585,56 @@ object AndroidAutoController {
         val visH = ((h - marginH) / 2) * 2
         val left = marginW / 2
         val top = marginH / 2
-        val bitrate = (w.toLong() * h * fps / 8).toInt().coerceIn(2_000_000, 12_000_000)
+        val initialBitrate = AaVideoBitrate.initialBitrate(w, h, fps, sessionWireless)
+        val maxBitrate = if (sessionWireless) AaVideoBitrate.WIRELESS_MAX_BITRATE else AaVideoBitrate.USB_MAX_BITRATE
+        videoBitrate = AaVideoBitrate(initialBitrate, maxBitrate)
         val enc =
             ProjectionEncoder(
                 w,
                 h,
                 fps,
-                bitrate,
+                initialBitrate,
                 log,
                 onConfig = { cfg -> ch.sendCodecConfig(cfg, 0, cfg.size) },
-                onFrame = { frame, key, pts ->
+                onFrame = { buf, key, pts ->
                     framesSent++
-                    // AAP needs 10 bytes of headroom in front of the frame (message id + timestamp)
-                    val buf = ByteArray(frame.size + HEADROOM)
-                    System.arraycopy(frame, 0, buf, HEADROOM, frame.size)
-                    ch.sendFrame(buf, HEADROOM, frame.size, pts, key) { }
+                    ch.sendFrame(buf, HEADROOM, buf.size - HEADROOM, pts, key) { }
                 },
+                constantBitrate = true,
+                iFrameIntervalSec = VIDEO_KEYFRAME_INTERVAL_S,
+                lowLatency = true,
+                repeatPreviousFrameUs = 0L,
+                headroom = HEADROOM,
             )
         val surface = enc.start() ?: return log("AA: no video encoder")
         encoder = enc
         val target =
             if (marginW > 0 || marginH > 0) {
                 InsetSurface(surface, w, h, left, top, visW, visH, log).also { inset = it }.start()
-                    ?: return log("AA: inset surface failed")
+                    ?: run {
+                        enc.stop()
+                        encoder = null
+                        return log("AA: inset surface failed")
+                    }
             } else {
                 surface
             }
         mapTouch(visW, visH)
+        // Set before attach() so DualDisplayComposer and virtual displays get the true session frame rate (30 or 60).
+        SessionController.activeTargetFps = fps
+        targetFps = fps
         val density = (420f * minOf(visW, visH) / 540f).toInt().coerceIn(120, 1680)
         val src = HiddenDisplaySource(ctx, log)
         if (!src.attach(target, visW, visH, density)) {
             src.release()
+            inset?.release()
+            inset = null
+            enc.stop()
+            encoder = null
             log("AA: virtual displays failed (is Shizuku ready?)")
             return
         }
         source = src
-        targetFps = fps
         streaming = true
         publishExitToCar(ctx)
         ScreenDimmer.setSessionActive(true)
@@ -610,10 +653,15 @@ object AndroidAutoController {
         underflows.set(0)
         droppedByUs = 0
         streamRestarts = 0
+        synchronized(audioLock) {
+            lastPcmAt = 0L
+            lastAudioActivityAt = 0L
+            audioFocusRequested = false
+        }
         startAudio()
         startMicWatch(ctx.packageName)
         SessionController.maybeAutoPlay(ctx)
-        log("AA: projecting ${visW}x$visH in a ${w}x$h@$fps frame")
+        log("AA: projecting ${visW}x$visH in a ${w}x$h@$fps frame (${initialBitrate / 1000} kbps)")
     }
 
     /** Head-unit touches cover the visible area, in the declared panel's units (AARE's TouchMapper rules). */
@@ -633,47 +681,72 @@ object AndroidAutoController {
 
     /**
      * One frame to the car's media stream, started/re-focused when sound resumes. Returns false when the ack window has
-     * no room right now (the pacer retries it, see [AudioFramePacer]).
+     * no room right now (the pacer waits on [AudioChannel.hasRoom] before retrying, see [AudioFramePacer]).
      */
     private fun sendFrame(
         ch: AudioChannel,
         pcm: ByteArray,
     ): Boolean {
-        if (System.currentTimeMillis() - lastPcmAt > AUDIO_IDLE_MS) {
-            session?.requestAudioFocus(AudioFocusRequestType.AUDIO_FOCUS_GAIN)
-            ch.startPlayback()
+        synchronized(audioLock) {
+            if (!ch.ready) return false
+            if (!audioFocusRequested) {
+                session?.requestAudioFocus(AudioFocusRequestType.AUDIO_FOCUS_GAIN)
+                audioFocusRequested = true
+            }
+            if (!ch.started) {
+                ch.startPlayback()
+            }
+            if (!ch.hasRoom) return false
+            val buf = ByteArray(pcm.size + HEADROOM)
+            System.arraycopy(pcm, 0, buf, HEADROOM, pcm.size)
+            val sent = ch.sendPcm(buf, HEADROOM, pcm.size, System.nanoTime() / 1000)
+            if (sent) {
+                lastPcmAt = android.os.SystemClock.elapsedRealtime()
+            } else {
+                droppedByUs++
+            }
+            return sent
         }
-        val buf = ByteArray(pcm.size + HEADROOM)
-        System.arraycopy(pcm, 0, buf, HEADROOM, pcm.size)
-        val sent = ch.sendPcm(buf, HEADROOM, pcm.size, System.nanoTime() / 1000)
-        if (sent) {
-            lastPcmAt = System.currentTimeMillis()
-        } else {
-            droppedByUs++
-        }
-        return sent
     }
 
     private fun startAudio() {
         startGuidance()
+        val cfg = media?.config
+        val sampleRate = cfg?.samplingRate?.takeIf { it in listOf(44_100, 48_000) } ?: 48_000
+        val channels = cfg?.numberOfChannels ?: 2
+        if (cfg != null && (cfg.samplingRate !in listOf(44_100, 48_000) || channels != 2)) {
+            log("AA: unsupported media audio format ${cfg.samplingRate} Hz ${channels}ch; capturing at $sampleRate Hz stereo")
+        }
         // Pace the capture out instead of sending every block at once: the ack window is 24 messages and the car acks
         // about once a second, so a Shizuku capture block overran it and sendPcm threw the surplus away ("dropped 340,
         // refused by the window 340" in 22 s on a Deepal S07, heard as sound cutting in and out).
         pacer =
-            AudioFramePacer(log = log).also { p ->
-                p.start(FRAME_MS) { frame ->
+            AudioFramePacer(frameMs = FRAME_MS, log = log).also { p ->
+                p.start(
+                    frameMs = FRAME_MS,
+                    canSend = {
+                        val ch = media
+                        ch != null && ch.ready && (!ch.started || ch.hasRoom)
+                    },
+                    onWindowFull = {
+                        media?.noteWindowFull()
+                        droppedByUs++
+                    },
+                ) { frame ->
                     val ch = media
                     if (ch != null) sendFrame(ch, frame) else false
                 }
             }
         val onPcm: (ByteArray) -> Unit = { pcm ->
+            lastAudioActivityAt = android.os.SystemClock.elapsedRealtime()
             pacer?.submit(pcm)
         }
         tap =
             SystemAudioTap(
-                sampleRate = 48_000,
+                sampleRate = sampleRate,
                 channels = 2,
                 log = log,
+                frameMs = FRAME_MS,
                 // Our capture died, not the car's: the two read the same on the car, so the log must tell them apart.
                 onDeath = { reason ->
                     if (streaming) {
@@ -682,50 +755,85 @@ object AndroidAutoController {
                 },
                 onPcm = onPcm,
             ).also { it.start() }
-        Thread({
-            try {
-                while (streaming) {
-                    Thread.sleep(250)
-                    val ch = media ?: continue
-                    if (lastPcmAt > 0 && System.currentTimeMillis() - lastPcmAt > AUDIO_IDLE_MS) {
-                        // Silence: let the car's own sources play again
-                        ch.stopPlayback()
-                        lastPcmAt = 0
-                        streamRestarts++
+        audioIdleThread =
+            Thread({
+                try {
+                    while (streaming) {
+                        Thread.sleep(250)
+                        val ch = media ?: continue
+                        val now = android.os.SystemClock.elapsedRealtime()
+                        synchronized(audioLock) {
+                            if (ch.started && lastAudioActivityAt > 0L && now - lastAudioActivityAt > AUDIO_IDLE_MS) {
+                                // Silence: let the car's own sources play again
+                                ch.stopPlayback()
+                                lastPcmAt = 0L
+                                lastAudioActivityAt = 0L
+                                audioFocusRequested = false
+                                streamRestarts++
+                            }
+                        }
                     }
+                } catch (_: InterruptedException) {
                 }
-            } catch (_: InterruptedException) {
+            }, "aa-audio-idle").apply {
+                isDaemon = true
+                start()
             }
-        }, "aa-audio-idle").apply {
-            isDaemon = true
-            start()
-        }
-        // What the car reports about the stream, which is the only place underflow / ack-window drops are visible.
-        // Without it a "sound cuts in and out" session logs nothing between the first frame and the disconnect
-        // (2026-12-14 Deepal S07 field report).
-        Thread({
-            try {
-                while (streaming) {
-                    Thread.sleep(AUDIO_REPORT_MS)
-                    if (!streaming) break
-                    val ch = media ?: continue
-                    if (lastPcmAt == 0L) continue
-                    val paced =
-                        pacer?.let {
-                            "pending ${it.pending}, late ${it.droppedByWindow}, overflow ${it.droppedByOverflow}, " +
-                                "skipped ${it.skipped}"
-                        } ?: "off"
-                    log(
-                        "AA: media audio ${ch.report()}, underflows ${underflows.get()}, refused by the window " +
-                            "$droppedByUs, stopped/restarted $streamRestarts time(s), pacer $paced",
-                    )
+        // Adjust video bitrate every second and log the car's own audio + video stream metrics every 20 s.
+        audioReportThread =
+            Thread({
+                var nextDiagAt = android.os.SystemClock.elapsedRealtime() + AUDIO_REPORT_MS
+                try {
+                    while (streaming) {
+                        Thread.sleep(MEDIA_WATCH_MS)
+                        if (!streaming) break
+                        video?.let { v ->
+                            videoBitrate?.step(v.pendingFrames, v.congestionDrops, v.ackLatencyMs, v.sendLatencyMs)?.let { next ->
+                                encoder?.setBitrate(next)
+                                log(
+                                    "AA: video bitrate -> ${next / 1000} kbps " +
+                                        "(pending=${v.pendingFrames} ack=${v.ackLatencyMs}ms " +
+                                        "send=${v.sendLatencyMs}ms drops=${v.congestionDrops})",
+                                )
+                            }
+                        }
+                        val now = android.os.SystemClock.elapsedRealtime()
+                        if (now >= nextDiagAt) {
+                            nextDiagAt = now + AUDIO_REPORT_MS
+                            val ch = media
+                            val p = pacer
+                            val hadActivity =
+                                ch != null &&
+                                    (
+                                        ch.streamSent > 0 ||
+                                            ch.droppedChunks > 0 ||
+                                            droppedByUs > 0L ||
+                                            streamRestarts > 0 ||
+                                            lastAudioActivityAt > 0L ||
+                                            (p?.droppedByWindow ?: 0L) > 0L
+                                    )
+                            if (ch != null && hadActivity) {
+                                val paced =
+                                    p?.let {
+                                        "pending ${it.pending}, late ${it.droppedByWindow}, overflow ${it.droppedByOverflow}, " +
+                                            "skipped ${it.skipped}"
+                                    } ?: "off"
+                                log(
+                                    "AA: media audio ${ch.report()}, underflows ${underflows.get()}, refused by the window " +
+                                        "$droppedByUs, stopped/restarted $streamRestarts time(s), pacer $paced",
+                                )
+                            }
+                            video?.let { v ->
+                                log("AA: video ${v.report()}, bitrate ${(videoBitrate?.current ?: 0) / 1000} kbps")
+                            }
+                        }
+                    }
+                } catch (_: InterruptedException) {
                 }
-            } catch (_: InterruptedException) {
+            }, "aa-media-watch").apply {
+                isDaemon = true
+                start()
             }
-        }, "aa-audio-report").apply {
-            isDaemon = true
-            start()
-        }
     }
 
     /**
@@ -763,7 +871,7 @@ object AndroidAutoController {
                             if (streaming) log("AA: navigation voice capture ended (pipe closed) - a later session must reopen it")
                             break
                         }
-                        val now = System.currentTimeMillis()
+                        val now = android.os.SystemClock.elapsedRealtime()
                         if (frame.any { it.toInt() != 0 }) {
                             if (lastVoiceAt == 0L) {
                                 session?.requestAudioFocus(AudioFocusRequestType.AUDIO_FOCUS_GAIN_TRANSIENT_MAY_DUCK)
@@ -781,10 +889,14 @@ object AndroidAutoController {
                             lastVoiceAt = 0L
                         }
                     }
-                } catch (_: Throwable) {
+                } catch (t: Throwable) {
+                    if (t !is InterruptedException && streaming) {
+                        log("AA: navigation voice reader failed - ${t.message}")
+                    }
                 } finally {
                     if (lastVoiceAt > 0) endPrompt(ch)
                     runCatching { input.close() }
+                    if (guidanceThread === Thread.currentThread()) guidanceThread = null
                 }
             }, "aa-guidance").apply {
                 isDaemon = true
@@ -795,7 +907,7 @@ object AndroidAutoController {
     /** Prompt over: stop the guidance stream and give focus back to the music if it plays, else release it. */
     private fun endPrompt(ch: AudioChannel) {
         runCatching { ch.stopPlayback() }
-        val musicPlaying = lastPcmAt > 0 && System.currentTimeMillis() - lastPcmAt < AUDIO_IDLE_MS
+        val musicPlaying = lastPcmAt > 0 && android.os.SystemClock.elapsedRealtime() - lastPcmAt < AUDIO_IDLE_MS
         session?.requestAudioFocus(
             if (musicPlaying) AudioFocusRequestType.AUDIO_FOCUS_GAIN else AudioFocusRequestType.AUDIO_FOCUS_RELEASE,
         )
@@ -1037,10 +1149,19 @@ object AndroidAutoController {
         streaming = false
         micWatch?.interrupt()
         micWatch = null
+        audioIdleThread?.interrupt()
+        audioIdleThread = null
+        audioReportThread?.interrupt()
+        audioReportThread = null
         pacer?.stop()
         pacer = null
         tap?.stop()
         tap = null
+        synchronized(audioLock) {
+            lastPcmAt = 0L
+            lastAudioActivityAt = 0L
+            audioFocusRequested = false
+        }
         stopGuidance()
         source?.release()
         source = null
@@ -1048,6 +1169,7 @@ object AndroidAutoController {
         inset = null
         encoder?.stop()
         encoder = null
+        videoBitrate = null
         if (session == null) {
             video = null
             input = null
@@ -1335,9 +1457,12 @@ object AndroidAutoController {
 
     /** Capture frame duration (48 kHz, 20 ms): the pacer's tick, must match [SystemAudioTap]'s frameMs. */
     private const val FRAME_MS = 20
+    private const val VIDEO_KEYFRAME_INTERVAL_S = 15
+    private const val MEDIA_WATCH_MS = 1_000L
     private const val MIC_WATCH_MS = 400L
     private const val MIC_QUIET_MS = 2_000L
     private const val MIC_REPORT_MS = 3_000L
+
     /**
      * How long a quiet phone may stay quiet before the car's media stream is closed so its own radio/navigation can
      * play. 1 s was too eager (2026-12-14 field report, sound cutting in and out): a track change, a short pause or a
@@ -1345,7 +1470,6 @@ object AndroidAutoController {
      * stream on the car, which is audible as a cut. The head unit tolerates a longer open stream without trouble.
      */
     private const val AUDIO_IDLE_MS = 4_000L
-
 
     /** How often the session log gets the car's own audio report (underflows, ack window, drops). */
     private const val AUDIO_REPORT_MS = 20_000L

@@ -34,13 +34,16 @@ class InsetSurface(
     private val innerHeight: Int,
     private val log: (String) -> Unit,
 ) {
-    private val thread = HandlerThread("inset-surface").apply { start() }
+    private val thread = HandlerThread("inset-surface", android.os.Process.THREAD_PRIORITY_DISPLAY).apply { start() }
     private val handler = Handler(thread.looper)
     private var display: EGLDisplay = EGL14.EGL_NO_DISPLAY
     private var context: EGLContext = EGL14.EGL_NO_CONTEXT
     private var eglSurface: EGLSurface = EGL14.EGL_NO_SURFACE
     private var texture: SurfaceTexture? = null
     private var program = 0
+    private var posLoc = -1
+    private var uvLoc = -1
+    private var texLoc = -1
     private var textureId = 0
     private val matrix = FloatArray(16)
     private val quad: FloatBuffer =
@@ -117,6 +120,9 @@ class InsetSurface(
         eglSurface = EGL14.eglCreateWindowSurface(display, configs[0], output, intArrayOf(EGL14.EGL_NONE), 0)
         check(EGL14.eglMakeCurrent(display, eglSurface, eglSurface, context)) { "eglMakeCurrent" }
         program = link(VERTEX, FRAGMENT)
+        posLoc = GLES20.glGetAttribLocation(program, "aPos")
+        uvLoc = GLES20.glGetAttribLocation(program, "aUv")
+        texLoc = GLES20.glGetUniformLocation(program, "uTex")
         val ids = IntArray(1)
         GLES20.glGenTextures(1, ids, 0)
         textureId = ids[0]
@@ -140,15 +146,13 @@ class InsetSurface(
         // GL's origin is bottom-left
         GLES20.glViewport(left, outHeight - top - innerHeight, innerWidth, innerHeight)
         GLES20.glUseProgram(program)
-        val pos = GLES20.glGetAttribLocation(program, "aPos")
-        val uv = GLES20.glGetAttribLocation(program, "aUv")
         quad.position(0)
-        GLES20.glVertexAttribPointer(pos, 2, GLES20.GL_FLOAT, false, 16, quad)
-        GLES20.glEnableVertexAttribArray(pos)
+        GLES20.glVertexAttribPointer(posLoc, 2, GLES20.GL_FLOAT, false, 16, quad)
+        GLES20.glEnableVertexAttribArray(posLoc)
         quad.position(2)
-        GLES20.glVertexAttribPointer(uv, 2, GLES20.GL_FLOAT, false, 16, quad)
-        GLES20.glEnableVertexAttribArray(uv)
-        GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(program, "uTex"), 1, false, matrix, 0)
+        GLES20.glVertexAttribPointer(uvLoc, 2, GLES20.GL_FLOAT, false, 16, quad)
+        GLES20.glEnableVertexAttribArray(uvLoc)
+        GLES20.glUniformMatrix4fv(texLoc, 1, false, matrix, 0)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, textureId)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)

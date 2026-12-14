@@ -178,6 +178,8 @@ object CarLifeController : CarLifeSession.Events {
             // CarLife reports no stable car id here: one entry, one settings set
             io.github.ezn24.droidcar.cars.KnownCars
                 .selectCar(ctx, "carlife", "CarLife")
+            SessionController.activeTargetFps = fps
+            targetFps = fps
             val src = HiddenDisplaySource(ctx, log)
             val ok = src.attach(surface, streamWidth, streamHeight, density)
             if (!ok) {
@@ -188,7 +190,6 @@ object CarLifeController : CarLifeSession.Events {
                 return@run
             }
             source = src
-            targetFps = fps
             streaming = true
             ScreenDimmer.setSessionActive(true)
             SessionHooks.onConnected(ctx)

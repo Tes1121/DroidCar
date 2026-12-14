@@ -239,6 +239,7 @@ object IccoaController {
                 )
             val surface = enc.start() ?: return endConnection("no video encoder")
             encoder = enc
+            SessionController.activeTargetFps = plan.fps
             targetFps = plan.fps
             // UIBC touch is already scaled to the stream by the transport: identity mapping here
             TouchRouter.setCoordinateScale(plan.streamWidth, plan.streamHeight, plan.streamWidth, plan.streamHeight)

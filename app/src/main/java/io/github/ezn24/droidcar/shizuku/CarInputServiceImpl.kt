@@ -102,9 +102,10 @@ class CarInputServiceImpl(
             val activeRecorder = requireNotNull(recorder)
             val activeWriter = requireNotNull(writer)
             Thread({
+                runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) }
                 try {
                     android.os.ParcelFileDescriptor.AutoCloseOutputStream(activeWriter).use { stream ->
-                        val pcm = ByteArray(4096)
+                        val pcm = ByteArray(sampleRate / 50 * channels * 2)
                         while (outputRecorder === activeRecorder) {
                             val read = activeRecorder.read(pcm, 0, pcm.size, android.media.AudioRecord.READ_BLOCKING)
                             if (read <= 0) break
@@ -603,6 +604,7 @@ class CarInputServiceImpl(
             val activeRecord: android.media.AudioRecord = record
             val writer = pipe[1]
             Thread({
+                runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) }
                 try {
                     android.os.ParcelFileDescriptor.AutoCloseOutputStream(writer).use { output ->
                         val pcm = ByteArray(sampleRate / 50 * 2 * channels)
@@ -682,7 +684,7 @@ class CarInputServiceImpl(
             val address = java.net.InetAddress.getByName(host) // literal address from the car, no DNS
             network.socketFactory.createSocket().use { socket ->
                 socket.tcpNoDelay = true
-                runCatching { socket.sendBufferSize = 512 * 1024 }
+                runCatching { socket.sendBufferSize = 192 * 1024 }
                 runCatching { socket.receiveBufferSize = 256 * 1024 }
                 socket.connect(java.net.InetSocketAddress(address, port), timeoutMs.coerceIn(1_000, 30_000))
                 fileLog("tcp on network $networkHandle to port $port connected")
